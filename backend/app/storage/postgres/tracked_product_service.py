@@ -12,7 +12,7 @@ from app.schemas.tracked_product import (
     TrackedProductUpdate,
 )
 
-from app.services.auxiliary_functions import (
+from app.storage.postgres.auxiliary_functions import (
     ProductNotFoundError,
     TrackedProductConflictError,
     TrackedProductNotFoundError,

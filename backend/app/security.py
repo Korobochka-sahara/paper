@@ -1,7 +1,6 @@
 from datetime import datetime, timedelta, timezone
 from fastapi import Depends, HTTPException, status
 from fastapi.security import HTTPBearer, HTTPAuthorizationCredentials
-from sqlalchemy.orm import Session
 import hashlib
 from dotenv import load_dotenv
 
@@ -10,10 +9,10 @@ import jwt
 from uuid import uuid4
 from jwt.exceptions import InvalidTokenError
 
-from app.db.database import get_db
-from app.models.user import User
+from app.storage.contracts import Storage
+from app.storage.factory import get_storage
+from app.schemas.auth import UserResponse
 
-from app.models.refresh_token import RefreshToken
 
 load_dotenv()
 SECRET_KEY = os.getenv("SECRET_KEY")
@@ -56,7 +55,7 @@ def create_refresh_token(user_id: int) -> str:
         algorithm=ALGORITHM
     )
 
-def decode_refresh_token(token: str, db: Session) -> int:
+def decode_refresh_token(token: str, db: Storage) -> int:
     try:
         payload = jwt.decode(
             token,
@@ -83,9 +82,7 @@ def decode_refresh_token(token: str, db: Session) -> int:
 
         # Проверка существования токена в БД
         token_hash = hashlib.sha256(token.encode()).hexdigest()
-        refresh_token_record = db.query(RefreshToken).filter(
-            RefreshToken.token_hash == token_hash
-        ).with_for_update().populate_existing().first()
+        refresh_token_record = db.get_refresh_token(token_hash)
 
         if refresh_token_record is None:
             raise HTTPException(
@@ -118,8 +115,8 @@ def decode_refresh_token(token: str, db: Session) -> int:
 
 def get_current_user(
         credentials: HTTPAuthorizationCredentials = Depends(bearer_scheme),
-        db: Session = Depends(get_db)
-        ) -> User:
+        db: Storage = Depends(get_storage)
+        ) -> UserResponse:
     token = credentials.credentials
 
     try:
@@ -148,7 +145,7 @@ def get_current_user(
             detail="Invalid token",
         )
 
-    user = db.get(User, user_id)
+    user = db.get_user(user_id)
 
     if user is None:
         raise HTTPException(

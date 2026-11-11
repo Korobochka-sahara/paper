@@ -43,7 +43,9 @@ TestingSessionLocal = sessionmaker(bind=test_engine, autoflush=False, autocommit
 # Важно: импорт моделей нужен для того, чтобы SQLAlchemy
 # зарегистрировал их в Base.metadata.
 
-from app.db.database import Base, get_db
+from app.db.database import Base
+from app.storage.factory import get_storage
+from app.storage.postgres.adapter import PostgresStorage
 
 from app.models.user import User
 from app.models.household import Household
@@ -118,20 +120,20 @@ def db():
 
 
 # ---------------------------------------------------------
-# 8. Переопределяем FastAPI dependency get_db
+# 8. Переопределяем FastAPI dependency get_storage
 # ---------------------------------------------------------
 
 @pytest.fixture
 def client():
-    def override_get_db():
+    def override_get_storage():
         db = TestingSessionLocal()
 
         try:
-            yield db
+            yield PostgresStorage(db)
         finally:
             db.close()
 
-    app.dependency_overrides[get_db] = override_get_db
+    app.dependency_overrides[get_storage] = override_get_storage
 
     client = TestClient(app)
 

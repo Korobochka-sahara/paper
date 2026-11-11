@@ -13,11 +13,15 @@ from app.api.tracked_product import router as tracked_product_router
 from app.api.ocr import router as ocr_router
 
 
+from app.storage.factory import storage_backend
+
+
 scheduler = BackgroundScheduler()
 
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
+    storage_backend()
     scheduler.add_job(
         cleanup_tokens_job,
         "interval",

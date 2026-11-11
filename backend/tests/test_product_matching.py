@@ -1,4 +1,4 @@
-from app.services.product_matching import find_product_candidates
+from app.storage.postgres.product_matching import find_product_candidates
 
 
 def test_exact_product_match(db, create_product):

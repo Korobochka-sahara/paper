@@ -5,47 +5,18 @@ from app.enums.household import HouseholdRole
 from app.models.household_member import HouseholdMember
 
 
-# Ошибки
-
-class ProductConflictError(Exception):
-    pass
-
-
-class HouseholdNotFoundError(Exception):
-    pass
-
-
-class HouseholdMemberNotFoundError(HouseholdNotFoundError):
-    pass
-
-
-class HouseholdPermissionError(Exception):
-    pass
-
-
-class HouseholdConflictError(Exception):
-    pass
-
-
-class TrackedProductNotFoundError(Exception):
-    pass
-
-
-class TrackedProductConflictError(Exception):
-    pass
-
-
-class ProductNotFoundError(Exception):
-    pass
-
-
-class InventoryConflictError(Exception):
-    pass
-
-
-class InventoryNotFoundError(Exception):
-    pass
-
+from app.storage.errors import (
+    ProductConflictError,
+    HouseholdNotFoundError,
+    HouseholdMemberNotFoundError,
+    HouseholdPermissionError,
+    HouseholdConflictError,
+    TrackedProductNotFoundError,
+    TrackedProductConflictError,
+    ProductNotFoundError,
+    InventoryConflictError,
+    InventoryNotFoundError,
+ )
 
 # Вспомогательные функции
 

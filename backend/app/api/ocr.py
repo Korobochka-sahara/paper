@@ -1,10 +1,10 @@
 '''HTTP endpoint и приём изображения'''
 from fastapi import APIRouter, Depends, File, HTTPException, UploadFile
-from sqlalchemy.orm import Session
 
 from app.schemas.ocr import OCRResponse
 from app.services.ocr_service import OCRService
-from app.db.database import get_db
+from app.storage.contracts import Storage
+from app.storage.factory import get_storage
 from app.security import get_current_user
 
 router = APIRouter(
@@ -26,7 +26,7 @@ ALLOWED_TYPES = {
 @router.post("/receipts", response_model=OCRResponse)
 async def recognize_receipt(
     file: UploadFile = File(...),
-    db: Session = Depends(get_db),
+    db: Storage = Depends(get_storage),
     current_user = Depends(get_current_user),
 ):
     if file.content_type not in ALLOWED_TYPES:

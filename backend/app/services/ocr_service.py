@@ -2,11 +2,10 @@
 import logging
 import time
 from fastapi.concurrency import run_in_threadpool
-from sqlalchemy.orm import Session
+from app.storage.contracts import Storage
 
 from app.schemas.ocr import OCRResponse
 from app.services.mineru import MinerUClient
-from app.services.product_matching import find_product_candidates
 from ml.ocr_service.receipt_parser import parse_receipt
 
 
@@ -29,7 +28,7 @@ class OCRService:
         filename: str,
         content: bytes,
         content_type: str,
-        db: Session,
+        db: Storage,
     ) -> OCRResponse:
         
         total_started = time.perf_counter()
@@ -89,8 +88,7 @@ class OCRService:
 
         for idx, item in enumerate(parsed_items, start=1):
             candidates = await run_in_threadpool(
-                find_product_candidates,
-                db=db,
+                db.find_product_candidates,
                 receipt_item=item,
                 limit=3,
             )

@@ -1,3 +1,5 @@
+name: paperwork
+
 services:
   postgres-test:
     image: postgres:16
@@ -18,14 +20,13 @@ services:
 
   postgres:
     image: postgres:16
-    container_name: smart-pantry-postgres
     restart: unless-stopped
     environment:
       POSTGRES_DB: ${POSTGRES_DB:-smart_pantry}
       POSTGRES_USER: ${POSTGRES_USER:-smart_pantry}
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-smart_pantry_password}
     ports:
-      - "127.0.0.1:5433:5432"
+      - "127.0.0.1:5533:5432"
     volumes:
       - postgres_data:/var/lib/postgresql/data
     healthcheck:
@@ -38,7 +39,6 @@ services:
     build:
       context: .
       dockerfile: ml/Dockerfile
-    container_name: smart-pantry-ml
     restart: unless-stopped
     environment:
       MINERU_TIER: ${MINERU_TIER:-standard}
@@ -52,9 +52,9 @@ services:
     build:
       context: .
       dockerfile: backend/Dockerfile
-    container_name: smart-pantry-backend
     restart: unless-stopped
     environment:
+      PANTRY_STORAGE: postgres
       DATABASE_URL: postgresql://${POSTGRES_USER:-smart_pantry}:${POSTGRES_PASSWORD:-smart_pantry_password}@postgres:5432/${POSTGRES_DB:-smart_pantry}
       SECRET_KEY: ${SECRET_KEY:-replace-this-local-development-secret-key-32-bytes-minimum}
       MINERU_BASE_URL: http://ml:8001

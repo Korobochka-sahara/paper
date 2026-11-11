@@ -9,7 +9,7 @@ from app.schemas.inventory_item import (
     InventoryItemCreate,
     InventoryItemUpdate,
 )
-from app.services.auxiliary_functions import ( 
+from app.storage.postgres.auxiliary_functions import ( 
     ProductNotFoundError,
     InventoryNotFoundError,
     InventoryConflictError,

@@ -1,25 +1,16 @@
 from fastapi import APIRouter, Depends, HTTPException
-from sqlalchemy.orm import Session
 
-from app.db.database import get_db
+from app.storage.contracts import Storage
+from app.storage.factory import get_storage
 from app.schemas.household import HouseholdCreate, HouseholdMemberAdd, HouseholdMemberResponse, HouseholdResponse, HouseholdRoleUpdate
-from app.services.household_service import (
-    add_household_member,
-    create_household,
-    get_household_members,
-    get_user_households,
-    get_household_for_user,
-    leave_household,
-    remove_household_member,
-    update_household_member_role
-)
-from app.services.auxiliary_functions import (
+
+from app.storage.errors import (
     HouseholdConflictError,
     HouseholdNotFoundError,
     HouseholdPermissionError,
 )
 from app.security import get_current_user
-from app.models.user import User
+from app.schemas.auth import UserResponse
 
 router = APIRouter(prefix = "/households", tags= ["households"])
 
@@ -30,13 +21,11 @@ router = APIRouter(prefix = "/households", tags= ["households"])
 )
 def create_household_endpoint(
     household_data: HouseholdCreate,
-    db: Session = Depends(get_db),
-    current_user: User = Depends(get_current_user),
+    db: Storage = Depends(get_storage),
+    current_user: UserResponse = Depends(get_current_user),
 ):
     try:
-        return create_household(
-            db,
-            household_data,
+        return db.create_household(household_data,
             current_user.id,
         )
 
@@ -52,12 +41,10 @@ def create_household_endpoint(
     response_model=list[HouseholdResponse],
 )
 def get_my_households(
-    db: Session = Depends(get_db),
-    currnet_user: User = Depends(get_current_user)
+    db: Storage = Depends(get_storage),
+    current_user: UserResponse = Depends(get_current_user)
 ):
-    return get_user_households(
-        db,
-        currnet_user.id
+    return db.get_user_households(current_user.id
     )
 
 @router.get(
@@ -66,12 +53,10 @@ def get_my_households(
 )
 def get_household_endpoint(
     household_id: int,
-    db: Session = Depends(get_db),
-    current_user: User = Depends(get_current_user)
+    db: Storage = Depends(get_storage),
+    current_user: UserResponse = Depends(get_current_user)
 ):
-    household = get_household_for_user(
-        db,
-        household_id,
+    household = db.get_household_for_user(household_id,
         current_user.id
     )
 
@@ -89,13 +74,11 @@ def get_household_endpoint(
 )
 def get_members(
     household_id: int,
-    db: Session = Depends(get_db),
-    current_user: User = Depends(get_current_user),
+    db: Storage = Depends(get_storage),
+    current_user: UserResponse = Depends(get_current_user),
 ):
     try:
-        return get_household_members(
-            db,
-            household_id,
+        return db.get_household_members(household_id,
             current_user.id,
         )
     except HouseholdNotFoundError as error:
@@ -112,13 +95,11 @@ def get_members(
 def add_member(
     household_id: int,
     member_data: HouseholdMemberAdd,
-    db: Session = Depends(get_db),
-    current_user: User = Depends(get_current_user),
+    db: Storage = Depends(get_storage),
+    current_user: UserResponse = Depends(get_current_user),
 ):
     try:
-        return add_household_member(
-            db,
-            household_id,
+        return db.add_household_member(household_id,
             current_user.id,
             member_data,
         )
@@ -149,13 +130,11 @@ def update_member_role(
     household_id: int,
     target_user_id: int,
     role_data: HouseholdRoleUpdate,
-    db: Session = Depends(get_db),
-    current_user: User = Depends(get_current_user),
+    db: Storage = Depends(get_storage),
+    current_user: UserResponse = Depends(get_current_user),
 ):
     try:
-        return update_household_member_role(
-            db,
-            household_id,
+        return db.update_household_member_role(household_id,
             current_user.id,
             target_user_id,
             role_data.role,
@@ -186,13 +165,11 @@ def update_member_role(
 def remove_member(
     household_id: int,
     target_user_id: int,
-    db: Session = Depends(get_db),
-    current_user: User = Depends(get_current_user),
+    db: Storage = Depends(get_storage),
+    current_user: UserResponse = Depends(get_current_user),
 ):
     try:
-        remove_household_member(
-            db,
-            household_id,
+        db.remove_household_member(household_id,
             current_user.id,
             target_user_id,
         )
@@ -221,13 +198,11 @@ def remove_member(
 )
 def leave(
     household_id: int,
-    db: Session = Depends(get_db),
-    current_user: User = Depends(get_current_user),
+    db: Storage = Depends(get_storage),
+    current_user: UserResponse = Depends(get_current_user),
 ):
     try:
-        leave_household(
-            db,
-            household_id,
+        db.leave_household(household_id,
             current_user.id,
         )
 

@@ -1,17 +1,7 @@
-from app.db.database import SessionLocal
-from app.services.auth_service import cleanup_refresh_tokens
+from app.storage.factory import open_storage
 
 
 def cleanup_tokens_job() -> None:
-    db = SessionLocal()
-
-    try:
-        deleted_count = cleanup_refresh_tokens(db)
-
-        print(
-            f"Refresh token cleanup: "
-            f"deleted {deleted_count} tokens"
-        )
-
-    finally:
-        db.close()
+    with open_storage() as storage:
+        deleted_count = storage.cleanup_refresh_tokens()
+    print(f"Refresh token cleanup: deleted {deleted_count} tokens")

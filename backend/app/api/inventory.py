@@ -1,8 +1,8 @@
 from fastapi import APIRouter, Depends, HTTPException, Path, status
-from sqlalchemy.orm import Session
 
-from app.db.database import get_db
-from app.models.user import User
+from app.storage.contracts import Storage
+from app.storage.factory import get_storage
+from app.schemas.auth import UserResponse
 from app.schemas.inventory_item import (
     InventoryItemCreate,
     InventoryItemResponse,
@@ -10,20 +10,12 @@ from app.schemas.inventory_item import (
     InventoryQuantityChange,
 )
 from app.security import get_current_user
-from app.services.inventory_service import (
-    create_inventory_item,
-    delete_inventory_item,
-    get_household_inventory,
-    get_inventory_item,
-    update_inventory_item,
-    change_inventory_quantity,
-)
-from app.services.auxiliary_functions import (
+
+from app.storage.errors import (
     HouseholdPermissionError,
     InventoryNotFoundError,
     InventoryConflictError,
     ProductNotFoundError,
-    require_household_access,
 )
 
 
@@ -39,12 +31,12 @@ router = APIRouter(
 )
 def get_inventory(
     household_id: int = Path(gt=0),
-    db: Session = Depends(get_db),
-    current_user: User = Depends(get_current_user),
+    db: Storage = Depends(get_storage),
+    current_user: UserResponse = Depends(get_current_user),
 ):
     try:
-        require_household_access(db, household_id, current_user.id)
-        return get_household_inventory(db, household_id)
+        db.require_household_access(household_id, current_user.id)
+        return db.get_household_inventory(household_id)
 
     except HouseholdPermissionError as error:
         raise HTTPException(
@@ -60,15 +52,13 @@ def get_inventory(
 def get_inventory_item_endpoint(
     household_id: int = Path(gt=0),
     product_id: int = Path(gt=0),
-    db: Session = Depends(get_db),
-    current_user: User = Depends(get_current_user),
+    db: Storage = Depends(get_storage),
+    current_user: UserResponse = Depends(get_current_user),
 ):
     try:
-        require_household_access(db, household_id, current_user.id)
+        db.require_household_access(household_id, current_user.id)
 
-        item = get_inventory_item(
-            db,
-            household_id,
+        item = db.get_inventory_item(household_id,
             product_id,
         )
 
@@ -101,13 +91,11 @@ def get_inventory_item_endpoint(
 def create_inventory_item_endpoint(
     item_data: InventoryItemCreate,
     household_id: int = Path(gt=0),
-    db: Session = Depends(get_db),
-    current_user: User = Depends(get_current_user),
+    db: Storage = Depends(get_storage),
+    current_user: UserResponse = Depends(get_current_user),
 ):
     try:
-        return create_inventory_item(
-            db,
-            household_id,
+        return db.create_inventory_item(household_id,
             current_user.id,
             item_data,
         )
@@ -133,11 +121,11 @@ def adjust_inventory_item(
     data: InventoryQuantityChange,
     household_id: int = Path(gt=0),
     product_id: int = Path(gt=0),
-    db: Session = Depends(get_db),
-    current_user: User = Depends(get_current_user),
+    db: Storage = Depends(get_storage),
+    current_user: UserResponse = Depends(get_current_user),
 ):
     try:
-        return change_inventory_quantity(db, household_id, current_user.id, product_id, data.delta)
+        return db.change_inventory_quantity(household_id, current_user.id, product_id, data.delta)
     except HouseholdPermissionError as error:
         raise HTTPException(status_code=403, detail=str(error))
     except InventoryConflictError as error:
@@ -155,13 +143,11 @@ def update_inventory_item_endpoint(
     item_data: InventoryItemUpdate,
     household_id: int = Path(gt=0),
     product_id: int = Path(gt=0),
-    db: Session = Depends(get_db),
-    current_user: User = Depends(get_current_user),
+    db: Storage = Depends(get_storage),
+    current_user: UserResponse = Depends(get_current_user),
 ):
     try:
-        return update_inventory_item(
-            db,
-            household_id,
+        return db.update_inventory_item(household_id,
             current_user.id,
             product_id,
             item_data,
@@ -190,13 +176,11 @@ def update_inventory_item_endpoint(
 def delete_inventory_item_endpoint(
     household_id: int = Path(gt=0),
     product_id: int = Path(gt=0),
-    db: Session = Depends(get_db),
-    current_user: User = Depends(get_current_user),
+    db: Storage = Depends(get_storage),
+    current_user: UserResponse = Depends(get_current_user),
 ):
     try:
-        delete_inventory_item(
-            db,
-            household_id,
+        db.delete_inventory_item(household_id,
             current_user.id,
             product_id,
         )

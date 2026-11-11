@@ -60,11 +60,12 @@ smart-pantry/
 │   │   ├── main.py                # Создание FastAPI, подключение роутеров и scheduler
 │   │   ├── security.py            # JWT и проверка текущего пользователя
 │   │   ├── api/                   # HTTP endpoints и преобразование ошибок в HTTP-коды
-│   │   ├── db/                    # SQLAlchemy engine, SessionLocal, Base, get_db
+│   │   ├── db/                    # Подключение SQLAlchemy и метаданные
 │   │   ├── enums/                 # Перечисления ролей, категорий и единиц измерения
 │   │   ├── models/                # ORM-модели таблиц
 │   │   ├── schemas/               # Pydantic-схемы запросов и ответов
-│   │   ├── services/              # Бизнес-логика, работа с данными, OCR orchestration
+│   │   ├── services/              # Интеграция OCR
+│   │   ├── storage/               # Контракт, фабрика и адаптер PostgreSQL
 │   │   └── tasks/                 # Периодические фоновые задачи
 │   └── tests/                     # API-тесты backend и fixtures
 └── ml/
@@ -85,6 +86,16 @@ smart-pantry/
 ```
 
 README в соответствующих каталогах дополняют это дерево и описывают конкретные файлы.
+
+## Курсовая
+
+Точка входа для выбора хранилища — [backend/app/storage](backend/app/storage/README.md).
+Сейчас доступен PostgreSQL. Для запуска используйте `PANTRY_STORAGE=postgres`.
+Compose для paperwork использует собственный том PostgreSQL и порт 5533.
+Если `backend/.env` скопирован из Smart Pantry, обновите адрес и проверьте целевую БД перед миграцией.
+API и ML по умолчанию используют порты 8000 и 8001. Если исходное приложение уже занимает их, остановите его Python-сервисы или выберите другие порты.
+
+[Общий сценарий для курсовой](experiments/README.md) запускается из корня.
 
 ## Требования
 
@@ -109,7 +120,7 @@ docker compose up --build
 - Backend Swagger: http://localhost:8000/docs
 - Backend root: http://localhost:8000/
 - ML health: http://localhost:8001/health
-- PostgreSQL на хосте: `127.0.0.1:5433`, внутри Compose-сети: `postgres:5432`.
+- PostgreSQL на хосте: `127.0.0.1:5533`, внутри Compose-сети: `postgres:5432`.
 
 Compose выполняет `alembic upgrade head` перед запуском backend. Для запуска на своём сервере скопируйте корневой `.env.example` в `.env`, задайте свои `SECRET_KEY` и пароль PostgreSQL, затем соберите Android с адресом API по [инструкции](android/README.md). Первый build ML-образа и первая загрузка моделей могут занимать много времени. Для просмотра логов:
 
@@ -162,7 +173,7 @@ python -m pip install -r requirements.txt
 Copy-Item .env.example .env
 ```
 
-Проверьте `backend/.env`: `DATABASE_URL` должен указывать на PostgreSQL хоста, например `postgresql://smart_pantry:smart_pantry_password@127.0.0.1:5433/smart_pantry`, а `SECRET_KEY` нужно заменить на случайную строку не короче 32 байт.
+Проверьте `backend/.env`: `DATABASE_URL` должен указывать на PostgreSQL хоста, например `postgresql://smart_pantry:smart_pantry_password@127.0.0.1:5533/smart_pantry`, а `SECRET_KEY` нужно заменить на случайную строку не короче 32 байт.
 
 Запуск миграций и сервера:
 

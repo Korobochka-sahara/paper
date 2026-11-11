@@ -5,7 +5,7 @@ from sqlalchemy.exc import IntegrityError
 from app.models.product import Product
 from app.schemas.product import ProductCreate
 
-from app.services.auxiliary_functions import ProductConflictError
+from app.storage.postgres.auxiliary_functions import ProductConflictError
 
 
 def normalize_text(value: str) -> str:

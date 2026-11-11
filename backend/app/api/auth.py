@@ -1,8 +1,8 @@
 from fastapi import APIRouter, Depends, HTTPException, status
-from sqlalchemy.orm import Session
 
-from app.db.database import get_db
-from app.models.user import User
+from app.storage.contracts import Storage
+from app.storage.factory import get_storage
+from app.schemas.auth import UserResponse
 from app.schemas.auth import (
     LoginRequest,
     RefreshTokenRequest,
@@ -16,12 +16,7 @@ from app.security import (
     decode_refresh_token,
     get_current_user,
 )
-from app.services.auth_service import (
-    authenticate_user,
-    register_user,
-    revoke_refresh_token,
-    save_refresh_token,
-)
+
 
 
 router = APIRouter(
@@ -37,10 +32,10 @@ router = APIRouter(
 )
 def register(
     user_data: RegisterRequest,
-    db: Session = Depends(get_db),
+    db: Storage = Depends(get_storage),
 ):
     try:
-        return register_user(db, user_data)
+        return db.register_user(user_data)
 
     except ValueError as error:
         raise HTTPException(
@@ -55,11 +50,9 @@ def register(
 )
 def login(
     login_data: LoginRequest,
-    db: Session = Depends(get_db),
+    db: Storage = Depends(get_storage),
 ):
-    user = authenticate_user(
-        db,
-        login_data.email,
+    user = db.authenticate_user(login_data.email,
         login_data.password,
     )
 
@@ -72,14 +65,11 @@ def login(
     access_token = create_access_token(user.id)
     refresh_token = create_refresh_token(user.id)
 
-    refresh_token_record = save_refresh_token(
-    db,
-    user.id,
+    db.save_refresh_token(user.id,
     refresh_token,
     )
 
     db.commit()
-    db.refresh(refresh_token_record)
 
     return TokenResponse(
         access_token=access_token,
@@ -94,14 +84,14 @@ def login(
 )
 def refresh(
     refresh_data: RefreshTokenRequest,
-    db: Session = Depends(get_db),
+    db: Storage = Depends(get_storage),
 ):
     user_id = decode_refresh_token(
         refresh_data.refresh_token,
         db,
     )
 
-    user = db.get(User, user_id)
+    user = db.get_user(user_id)
 
     if user is None:
         raise HTTPException(
@@ -110,18 +100,14 @@ def refresh(
         )
 
     # Старый refresh token больше нельзя использовать
-    revoke_refresh_token(
-        db,
-        refresh_data.refresh_token,
+    db.revoke_refresh_token(refresh_data.refresh_token,
     )
 
     # Создаём новую пару токенов
     access_token = create_access_token(user.id)
     refresh_token = create_refresh_token(user.id)
 
-    save_refresh_token(
-        db,
-        user.id,
+    db.save_refresh_token(user.id,
         refresh_token,
     )
 
@@ -140,11 +126,9 @@ def refresh(
 )
 def logout(
     refresh_data: RefreshTokenRequest,
-    db: Session = Depends(get_db),
+    db: Storage = Depends(get_storage),
 ):
-    revoke_refresh_token(
-        db,
-        refresh_data.refresh_token,
+    db.revoke_refresh_token(refresh_data.refresh_token,
     )
 
     db.commit()
@@ -155,6 +139,6 @@ def logout(
     response_model=UserResponse,
 )
 def get_me(
-    current_user: User = Depends(get_current_user),
+    current_user: UserResponse = Depends(get_current_user),
 ):
     return current_user

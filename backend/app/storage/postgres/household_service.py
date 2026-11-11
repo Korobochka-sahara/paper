@@ -8,7 +8,7 @@ from app.models.household_member import HouseholdMember
 from app.models.user import User
 from app.schemas.household import HouseholdCreate, HouseholdMemberAdd
 
-from app.services.auxiliary_functions import (
+from app.storage.postgres.auxiliary_functions import (
     HouseholdNotFoundError,
     HouseholdPermissionError,
     HouseholdConflictError,

@@ -14,12 +14,12 @@ from app.db.test_safety import validate_test_database_url
 from app.schemas.inventory_item import InventoryItemCreate
 from app.schemas.product import ProductCreate
 from app.security import SECRET_KEY, ALGORITHM
-from app.services.inventory_service import create_inventory_item, change_inventory_quantity
-from app.services.product_matching import catalog_candidates, find_product_candidates
-from app.services.product_service import create_product as create_product_service
-from app.services.auth_service import register_user
+from app.storage.postgres.inventory_service import create_inventory_item, change_inventory_quantity
+from app.storage.postgres.product_matching import catalog_candidates, find_product_candidates
+from app.storage.postgres.product_service import create_product as create_product_service
+from app.storage.postgres.auth_service import register_user
 from app.schemas.auth import RegisterRequest
-from app.services.auxiliary_functions import ProductConflictError
+from app.storage.errors import ProductConflictError
 
 
 @pytest.fixture

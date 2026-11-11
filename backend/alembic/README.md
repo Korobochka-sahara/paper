@@ -13,12 +13,12 @@ alembic revision --autogenerate -m "describe change"
 
 Проверьте миграцию вручную перед применением: автогенерация не всегда корректно распознаёт переименование, изменения enum и перенос данных. Не меняйте уже опубликованные миграции без понимания последствий.
 
-Если `upgrade head` завершается ошибкой `connection timeout` на `localhost:5433`, из корня проекта выполните:
+Если `upgrade head` завершается ошибкой `connection timeout` на `localhost:5533`, из корня проекта выполните:
 
 ```powershell
 docker compose up -d --wait postgres
 docker compose ps postgres
-Test-NetConnection 127.0.0.1 -Port 5433
+Test-NetConnection 127.0.0.1 -Port 5533
 ```
 
 После `TcpTestSucceeded: True` повторите `python -m alembic upgrade head` из каталога backend. Для локального Python адрес берётся из `backend/.env` или из переменной окружения `DATABASE_URL`, если она задана. Проверьте порт, имя БД и пользователя. Для PostgreSQL, установленного отдельно, используйте порт его службы.

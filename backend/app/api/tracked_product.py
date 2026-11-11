@@ -1,8 +1,8 @@
 from fastapi import APIRouter, Depends, HTTPException, Path, status
-from sqlalchemy.orm import Session
 
-from app.db.database import get_db
-from app.models.user import User
+from app.storage.contracts import Storage
+from app.storage.factory import get_storage
+from app.schemas.auth import UserResponse
 from app.schemas.tracked_product import (
     LowStockItemResponse,
     TrackedProductCreate,
@@ -10,19 +10,12 @@ from app.schemas.tracked_product import (
     TrackedProductUpdate,
 )
 from app.security import get_current_user
-from app.services.tracked_product_service import (
-    create_tracked_product,
-    delete_tracked_product,
-    get_household_tracked_products,
-    get_low_stock_products,
-    update_tracked_product,
-)
-from app.services.auxiliary_functions import (
+
+from app.storage.errors import (
     ProductNotFoundError,
     TrackedProductConflictError,
     TrackedProductNotFoundError,
     HouseholdPermissionError,
-    require_household_access,
 )
 
 
@@ -38,19 +31,15 @@ router = APIRouter(
 )
 def get_tracked_products(
     household_id: int = Path(gt=0),
-    db: Session = Depends(get_db),
-    current_user: User = Depends(get_current_user),
+    db: Storage = Depends(get_storage),
+    current_user: UserResponse = Depends(get_current_user),
 ):
     try:
-        require_household_access(
-            db,
-            household_id,
+        db.require_household_access(household_id,
             current_user.id,
         )
 
-        return get_household_tracked_products(
-            db,
-            household_id,
+        return db.get_household_tracked_products(household_id,
         )
 
     except HouseholdPermissionError as error:
@@ -68,13 +57,11 @@ def get_tracked_products(
 def create_tracked_product_endpoint(
     data: TrackedProductCreate,
     household_id: int = Path(gt=0),
-    db: Session = Depends(get_db),
-    current_user: User = Depends(get_current_user),
+    db: Storage = Depends(get_storage),
+    current_user: UserResponse = Depends(get_current_user),
 ):
     try:
-        return create_tracked_product(
-            db,
-            household_id,
+        return db.create_tracked_product(household_id,
             current_user.id,
             data,
         )
@@ -106,13 +93,11 @@ def update_tracked_product_endpoint(
     data: TrackedProductUpdate,
     household_id: int = Path(gt=0),
     product_id: int = Path(gt=0),
-    db: Session = Depends(get_db),
-    current_user: User = Depends(get_current_user),
+    db: Storage = Depends(get_storage),
+    current_user: UserResponse = Depends(get_current_user),
 ):
     try:
-        return update_tracked_product(
-            db,
-            household_id,
+        return db.update_tracked_product(household_id,
             current_user.id,
             product_id,
             data,
@@ -138,13 +123,11 @@ def update_tracked_product_endpoint(
 def delete_tracked_product_endpoint(
     household_id: int = Path(gt=0),
     product_id: int = Path(gt=0),
-    db: Session = Depends(get_db),
-    current_user: User = Depends(get_current_user),
+    db: Storage = Depends(get_storage),
+    current_user: UserResponse = Depends(get_current_user),
 ):
     try:
-        delete_tracked_product(
-            db,
-            household_id,
+        db.delete_tracked_product(household_id,
             current_user.id,
             product_id,
         )
@@ -168,19 +151,15 @@ def delete_tracked_product_endpoint(
 )
 def get_low_stock(
     household_id: int = Path(gt=0),
-    db: Session = Depends(get_db),
-    current_user: User = Depends(get_current_user),
+    db: Storage = Depends(get_storage),
+    current_user: UserResponse = Depends(get_current_user),
 ):
     try:
-        require_household_access(
-            db,
-            household_id,
+        db.require_household_access(household_id,
             current_user.id,
         )
 
-        items = get_low_stock_products(
-            db,
-            household_id,
+        items = db.get_low_stock_products(household_id,
         )
 
         return [

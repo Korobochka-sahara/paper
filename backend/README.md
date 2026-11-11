@@ -6,7 +6,8 @@ FastAPI-приложение Smart Pantry: HTTP API, аутентификаци�
 
 - `app/main.py` — создание приложения, подключение роутеров, настройка логирования и scheduler.
 - `app/api/` — HTTP-слой.
-- `app/services/` — бизнес-логика.
+- `app/services/` — интеграция OCR.
+- `app/storage/` — интерфейс хранения, выбор СУБД и адаптер PostgreSQL.
 - `app/models/` — ORM-модели SQLAlchemy.
 - `app/schemas/` — Pydantic-контракты API.
 - `app/db/` — подключение к БД и сессии.
@@ -33,7 +34,7 @@ python -m alembic upgrade head
 .\run_local.ps1
 ```
 
-Swagger: http://127.0.0.1:8000/docs. PostgreSQL должен быть запущен. По умолчанию локальная конфигурация ожидает `127.0.0.1:5433`.
+Swagger: http://127.0.0.1:8000/docs. PostgreSQL должен быть запущен. По умолчанию локальная конфигурация ожидает `127.0.0.1:5533`.
 
 ## Переменные окружения
 
