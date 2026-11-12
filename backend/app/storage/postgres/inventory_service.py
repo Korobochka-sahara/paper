@@ -130,7 +130,7 @@ def delete_inventory_item(
 
 
 def change_inventory_quantity(db, household_id, user_id, product_id, delta):
-    """Change the current DB value, never a previously read client snapshot."""
+    """Поменять текущее значение db"""
     require_household_access(db, household_id, user_id)
     statement = (
         update(InventoryItem)

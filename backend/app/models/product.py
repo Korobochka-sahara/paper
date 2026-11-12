@@ -4,7 +4,7 @@ from decimal import Decimal
 from sqlalchemy import CheckConstraint, Computed, Text, DateTime, Enum, Index, Numeric, String, func, text, Integer
 from sqlalchemy.orm import Mapped, mapped_column
 
-from app.db.database import Base
+from app.models.base import Base
 from app.enums.category import ProductCategory
 from app.enums.unit import Unit
 

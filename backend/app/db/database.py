@@ -4,7 +4,8 @@ from pathlib import Path
 
 from dotenv import load_dotenv
 from sqlalchemy import create_engine
-from sqlalchemy.orm import DeclarativeBase, sessionmaker
+from sqlalchemy.orm import sessionmaker
+from app.models.base import Base
 
 
 BASE_DIR = Path(__file__).resolve().parents[2]
@@ -33,11 +34,6 @@ SessionLocal = sessionmaker(
     autoflush=False,
     autocommit=False,
 )
-
-
-class Base(DeclarativeBase):
-    pass
-
 
 def get_db() -> Generator:
     db = SessionLocal()

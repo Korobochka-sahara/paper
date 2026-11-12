@@ -90,12 +90,12 @@ README в соответствующих каталогах дополняют �
 ## Курсовая
 
 Точка входа для выбора хранилища — [backend/app/storage](backend/app/storage/README.md).
-Сейчас доступен PostgreSQL. Для запуска используйте `PANTRY_STORAGE=postgres`.
+Доступны PostgreSQL и SQLite. Для локального запуска используйте `-Storage postgres` или `-Storage sqlite` в `backend/run_local.ps1`. Подготовка SQLite описана в [README бэкенда](backend/README.md#локальный-запуск-sqlite-powershell).
 Compose для paperwork использует собственный том PostgreSQL и порт 5533.
 Если `backend/.env` скопирован из Smart Pantry, обновите адрес и проверьте целевую БД перед миграцией.
 API и ML по умолчанию используют порты 8000 и 8001. Если исходное приложение уже занимает их, остановите его Python-сервисы или выберите другие порты.
 
-[Общий сценарий для курсовой](experiments/README.md) запускается из корня.
+[Общий HTTP-сценарий для курсовой](experiments/README.md) запускается из корня с одним и тем же набором проверок для обеих СУБД. Набор `backend/tests` проверяет PostgreSQL через отдельную тестовую базу.
 
 ## Требования
 
