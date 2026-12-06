@@ -8,8 +8,8 @@ data class TrackedProductResponse(
     val product_id: Int,
     @Serializable(with = DecimalQuantitySerializer::class)
     val minimum_quantity: Double,
-    val created_at: String,
-    val updated_at: String
+    val created_at: String? = null,
+    val updated_at: String? = null
 )
 
 @Serializable

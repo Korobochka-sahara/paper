@@ -158,10 +158,12 @@ fun HouseholdSettingsScreen(
                                     style = MaterialTheme.typography.titleMedium
                                 )
                                 Text("Роль: ${roleLabel(memberRole)}")
-                                Text(
-                                    "Дата вступления: ${formatJoinedDate(member.joined_at)}",
-                                    style = MaterialTheme.typography.bodySmall
-                                )
+                                member.joined_at?.let { joinedAt ->
+                                    Text(
+                                        "Дата вступления: ${formatJoinedDate(joinedAt)}",
+                                        style = MaterialTheme.typography.bodySmall
+                                    )
+                                }
 
                                 if (canEditMember) {
                                     Row(

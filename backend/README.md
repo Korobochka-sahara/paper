@@ -1,76 +1,159 @@
-# Backend
+# Backend — запуск приложения
 
-FastAPI-приложение Smart Pantry: HTTP API, аутентификация, права доступа к домохозяйствам, каталог товаров, запасы, отслеживание остатков, OCR orchestration и периодическая очистка refresh-токенов.
+Реализованы адаптеры `postgres`, `sqlite` и `neo4j`. `mongo`/`mongodb` распознаются фабрикой, но адаптер отсутствует.
 
-## Состав
+## 1. Окружение Python
 
-- `app/main.py` — создание приложения, подключение роутеров, настройка логирования и scheduler.
-- `app/api/` — HTTP-слой.
-- `app/services/` — интеграция OCR.
-- `app/storage/` — интерфейс хранения, выбор СУБД и адаптеры PostgreSQL и SQLite.
-- `app/models/` — ORM-модели SQLAlchemy.
-- `app/schemas/` — Pydantic-контракты API.
-- `app/db/` — подключение к БД и сессии.
-- `app/security.py` — JWT и текущий пользователь.
-- `app/tasks/` — фоновые задачи.
-- `alembic/` — миграции схемы.
-- `tests/` — тесты API.
-- `requirements.txt` — единственный список зависимостей backend.
-- `Dockerfile` — контейнерный образ backend.
-- `run_local.ps1` — файл для запуска backend.
+Все команды ниже рассчитаны на PowerShell. Корень проекта — `C:\Users\korobochka_sahara\projects\paper`.
 
-## Локальный запуск (PowerShell)
+Если `backend/.venv` уже установлен, достаточно его активировать. Создание окружения нужно при первоначальной настройке:
 
-Из корня репозитория запустите PostgreSQL командой docker compose up -d --wait postgres. Затем настройте Python:
+```powershell
+cd C:\Users\korobochka_sahara\projects\paper
+python -m venv backend/.venv
+.\backend\.venv\Scripts\Activate.ps1
+python -m pip install -r backend/requirements.txt
+```
+
+Если PowerShell запрещает активацию, можно выполнять команды через полный путь `.\backend\.venv\Scripts\python.exe` из корня. Для `run_local.ps1` нужен выбранный Python в PATH, поэтому обычно используется активированное окружение.
+
+Для первой настройки скопируйте `backend/.env.example` в `backend/.env`. Существующий `.env` сохраните и дополните недостающими параметрами.
+
+```powershell
+Copy-Item backend/.env.example backend/.env
+```
+
+В `.env` задаются:
+
+```dotenv
+SECRET_KEY=<случайная строка минимум 32 байта>
+DATABASE_URL=postgresql://smart_pantry:smart_pantry_password@127.0.0.1:5533/smart_pantry
+NEO4J_URI=bolt://127.0.0.1:7687
+NEO4J_USERNAME=neo4j
+NEO4J_PASSWORD=<пароль вашего контейнера Neo4j>
+NEO4J_DATABASE=neo4j
+MINERU_BASE_URL=http://127.0.0.1:8001
+```
+
+Для генерации SECRET_KEY можно выполнить `python -c "import secrets; print(secrets.token_hex(32))"` и записать результат в `.env`.
+
+Параметры хранилищ задаются один раз. После этого выбор выполняется `-Storage`. Переменные текущего процесса PowerShell имеют приоритет над `.env`.
+
+## 2. SQLite
+
+Из корня с активным окружением:
 
 ```powershell
 cd backend
-py -3.11 -m venv .venv
-.\.venv\Scripts\Activate.ps1
-python -m pip install -r requirements.txt
-Copy-Item .env.example .env
-# Отредактируйте .env: DATABASE_URL и SECRET_KEY
-python -m alembic upgrade head
-.\run_local.ps1 -Storage postgres
-```
-
-Swagger: http://127.0.0.1:8000/docs. PostgreSQL должен быть запущен. По умолчанию локальная конфигурация ожидает `127.0.0.1:5533`.
-
-## Локальный запуск SQLite (PowerShell)
-
-Из каталога `backend` с активным `.venv` и заданным `SECRET_KEY` в `.env` или окружении:
-
-```powershell
-python -m app.storage.sqlite.init_db
 .\run_local.ps1 -Storage sqlite -Port 8000
 ```
 
-Инициализация создаёт отсутствующие таблицы в `backend/data/pantry.sqlite3` и сохраняет существующие данные. Если структура уже созданной таблицы устарела, для проверки схемы используйте новый файл базы. SQLite запускается локально без контейнера PostgreSQL. Для этого режима схема создаётся через `init_db`.
+Docker для SQLite не требуется. Файл по умолчанию — `backend/data/pantry.sqlite3`. Подготовка создаёт отсутствующие таблицы. Для старого файла она также удаляет служебные даты вне refresh-токенов и добавляет joined_at участникам, если этого столбца ещё нет.
 
-В другом окне из корня проекта с активным Python-окружением запустите общий сценарий:
+Для отдельной базы экспериментов задайте перед запуском:
 
 ```powershell
-python -m experiments.run --base-url http://127.0.0.1:8000
+$env:SQLITE_PATH = 'data/coursework-check.sqlite3'
+.\run_local.ps1 -Storage sqlite -Port 8000
 ```
 
-Сценарий создаёт данные в базе запущенного сервера. Используйте экспериментальную базу. Для прогона на PostgreSQL запустите сервер с `-Storage postgres` и повторите ту же команду.
+Относительный SQLITE_PATH отсчитывается от `backend`. Для возврата к файлу из `.env` или значению по умолчанию выполните `Remove-Item Env:SQLITE_PATH -ErrorAction SilentlyContinue` перед следующим запуском.
 
-## Переменные окружения
+## 3. PostgreSQL
 
-- `DATABASE_URL` — строка подключения к PostgreSQL.
-- `PANTRY_STORAGE` — выбор хранилища: `postgres` или `sqlite`. Скрипт `run_local.ps1 -Storage …` задаёт это значение для запуска.
-- `SECRET_KEY` — секрет JWT; используй уникальное значение длиной не менее 32 байт.
-- `MINERU_BASE_URL` — адрес ML-сервиса, по умолчанию `http://127.0.0.1:8001`.
-- `OLLAMA_HOST` — адрес Ollama, если он задан клиентом Ollama в окружении.
+Запустите Docker Desktop. Из корня проекта:
 
-## Тесты
+```powershell
+docker compose up -d --wait postgres
+```
 
-Набор `backend/tests` использует PostgreSQL. Запустите `docker compose --profile test up -d --wait postgres-test` из корня проекта. Затем выполните `python -m pytest tests -q` из каталога backend с активным окружением. Тесты используют `TEST_DATABASE_URL` из `.env.test` и применяют миграции к отдельной схеме. Для SQLite доступен общий HTTP-сценарий выше. [Подробнее](tests/README.md).
+Сервер доступен на `127.0.0.1:5533`. DATABASE_URL должен соответствовать пользователю, паролю и имени базы контейнера. Затем:
 
-## Поведение API
+```powershell
+cd backend
+.\run_local.ps1 -Storage postgres -Port 8000
+```
 
-- Access-токен используется для защищённых запросов. Refresh-токен обновляет сессию. Для `POST /products` и `POST /ocr/receipts` нужен access-токен.
-- Пополнение прибавляет количество одной операцией. Маршрут `POST /households/{household_id}/inventory/{product_id}/adjust` принимает `delta`. При списании остаток ограничивается нулём. SQLite округляет результаты арифметики и сравнивает остатки с точностью до тысячных.
-- При ручной установке остатка Android отправляет `expected_quantity`. Если остаток уже изменился, API возвращает 409.
-- Остатки, пороги и количество в упаковке поддерживают три знака после запятой. Единицы измерения проверяются по перечислению, названия очищаются от лишних пробелов. Одинаковые имена пользователей разрешены, email уникален.
-- Поиск по названию и бренду отбирает кандидатов в PostgreSQL, затем ранжирует их в Python. Сопоставление позиций чека использует текстовое описание товара.
+При запуске применяются миграции Alembic к базе из DATABASE_URL.
+
+Для отдельного тестового PostgreSQL из корня:
+
+```powershell
+docker compose --profile test up -d --wait postgres-test
+cd backend
+$env:DATABASE_URL = 'postgresql://smart_pantry_test:smart_pantry_test_password@127.0.0.1:5434/smart_pantry_test'
+.\run_local.ps1 -Storage postgres -Port 8000
+```
+
+Общий тест всё равно запускается той же HTTP-командой. TEST_DATABASE_URL и `backend/.env.test` общему сценарию не нужны. После остановки API удалите переопределение `Remove-Item Env:DATABASE_URL -ErrorAction SilentlyContinue`, чтобы следующий запуск читал обычный `.env`. Тестовый контейнер хранит данные в tmpfs, после остановки контейнера его данные теряются.
+
+## 4. Neo4j
+
+Если контейнер `paper-neo4j` уже создан:
+
+```powershell
+docker start paper-neo4j
+```
+
+Если контейнера ещё нет, создайте его один раз. Пароль замените своим и укажите тот же пароль в backend/.env:
+
+```powershell
+docker run -d --name paper-neo4j `
+  -p 127.0.0.1:7474:7474 `
+  -p 127.0.0.1:7687:7687 `
+  -e NEO4J_AUTH=neo4j/your-local-password `
+  -v paper_neo4j_data:/data `
+  neo4j:5.26
+```
+
+Дождитесь готовности сервера. Browser доступен по адресу `http://127.0.0.1:7474`. Python использует Bolt на порту 7687. Пароль NEO4J_AUTH задаётся при первой инициализации данных, его изменение в команде не меняет пароль существующей базы.
+
+Затем из backend:
+
+```powershell
+.\run_local.ps1 -Storage neo4j -Port 8000
+```
+
+Подготовка создаёт ограничения и счётчики ID. FastAPI открывает драйвер на время работы приложения и сессию на каждый запрос. Количества хранятся целыми тысячными, в API преобразуются в Decimal. [Устройство файлов Neo4j](app/storage/neo4j/README.md).
+
+## 5. Проверка приложения
+
+При успешном запуске API работает по адресу `http://127.0.0.1:8000/`, Swagger — `http://127.0.0.1:8000/docs`. Консоль сервера обычно пуста. В ней выводятся HTTP-ошибки 400–599, включая ожидаемые отрицательные проверки теста.
+
+Откройте второй PowerShell. Из корня проекта:
+
+```powershell
+cd C:\Users\korobochka_sahara\projects\paper
+.\backend\.venv\Scripts\python.exe -m experiments.run --base-url http://127.0.0.1:8000
+```
+
+Успех обозначается `Common HTTP scenario passed`, код завершения 0. Ошибка обозначается `Common HTTP scenario failed` с методом, адресом, ожидаемым и фактическим HTTP-кодом. [Полный состав сценария](../experiments/README.md).
+
+Порт должен совпадать с `-Port` запущенного API. Для каждой СУБД повторяется одна и та же команда теста. Запуск теста не переключает хранилище работающего сервера.
+
+Для переключения остановите API через Ctrl+C, запустите нужную СУБД и повторите `run_local.ps1 -Storage ...`. Можно запускать несколько API в разных терминалах с разными портами.
+
+## 6. Остановка
+
+Остановите API через Ctrl+C. Серверы баз при необходимости останавливаются отдельно из корня проекта:
+
+```powershell
+docker compose stop postgres
+docker stop paper-neo4j
+```
+
+Для тестового PostgreSQL — `docker compose --profile test stop postgres-test`.
+
+## 7. Android и OCR
+
+Android использует адрес API из настроек сборки. Для эмулятора стандартный адрес — `http://10.0.2.2:8000/`. [Сборка Android](../android/README.md).
+
+Для реального OCR запустите ML-сервис `docker compose up -d --build ml` из корня и Ollama с моделью `qwen2.5:7b-instruct`. Обычный API и общий тест хранилищ работают без этих запущенных сервисов. Импортируемые библиотеки парсера должны быть установлены через requirements.txt.
+
+## Как устроен запуск
+
+`run_local.ps1` задаёт рабочую папку и PYTHONPATH, передаёт аргументы в `app.storage.launch`. `launch.py` выбирает runtime, вызывает prepare() и запускает Uvicorn с reload. Lifespan FastAPI вызывает startup()/shutdown(), если они есть у runtime. При выборе SQLite сервер PostgreSQL не используется.
+
+## Файлы
+
+`app/api/` содержит HTTP-маршруты, `app/schemas/` — контракты запросов и ответов, `app/storage/` — адаптеры, `app/security.py` — JWT, `app/tasks/` — очистку токенов, `app/services/` — OCR. `app/models/` и `alembic/` относятся к PostgreSQL. Список зависимостей backend находится в requirements.txt.

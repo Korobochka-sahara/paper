@@ -1,5 +1,5 @@
 param(
-    [ValidateSet("postgres", "sqlite")]
+    [ValidateSet("postgres", "sqlite", "mongo", "mongodb", "neo4j")]
     [string]$Storage,
 
     [ValidateRange(1, 65535)]
@@ -17,12 +17,10 @@ $env:PYTHONPATH = "$projectRoot;$PSScriptRoot"
 # Переходим в папку backend
 Set-Location $PSScriptRoot
 
+$arguments = @("-m", "app.storage.launch", "--port", $Port)
 if ($PSBoundParameters.ContainsKey("Storage")) {
-    $env:PANTRY_STORAGE = $Storage
+    $arguments += @("--storage", $Storage)
 }
 
-$selectedStorage = if ($null -eq $env:PANTRY_STORAGE) { "postgres" } else { $env:PANTRY_STORAGE }
-Write-Host "Storage $selectedStorage | Swagger http://127.0.0.1:$Port/docs"
-
-# Запускаем FastAPI
-python -m uvicorn app.main:app --reload --port $Port
+python @arguments
+exit $LASTEXITCODE

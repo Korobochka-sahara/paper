@@ -294,7 +294,5 @@ def parse_receipt(
     try:
         result = ReceiptResult.model_validate_json(response.message.content)
         return [item.model_dump() for item in result.items]
-    except Exception as e:
-        print(f"Ошибка валидации JSON: {e}")
-        print(f"Сырой ответ модели: {response.message.content}")
+    except Exception:
         return []

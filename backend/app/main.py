@@ -2,6 +2,7 @@ from contextlib import asynccontextmanager
 
 from apscheduler.schedulers.background import BackgroundScheduler
 from fastapi import FastAPI
+from starlette.responses import JSONResponse
 import logging
 
 from app.api.auth import router as auth_router
@@ -13,7 +14,7 @@ from app.api.tracked_product import router as tracked_product_router
 from app.api.ocr import router as ocr_router
 
 
-from app.storage.factory import storage_backend
+from app.storage.factory import storage_runtime
 
 
 scheduler = BackgroundScheduler()
@@ -21,7 +22,9 @@ scheduler = BackgroundScheduler()
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
-    storage_backend()
+    runtime = storage_runtime()
+    if hasattr(runtime, 'startup'):
+        runtime.startup()
     scheduler.add_job(
         cleanup_tokens_job,
         "interval",
@@ -32,21 +35,32 @@ async def lifespan(app: FastAPI):
 
     scheduler.start()
 
-    yield
+    try:
+        yield
+    finally:
+        scheduler.shutdown()
+        if hasattr(runtime, 'shutdown'):
+            runtime.shutdown()
 
-    scheduler.shutdown()
-
-logging.basicConfig(
-    level=logging.INFO,
-    format="%(asctime)s | %(levelname)s | %(name)s | %(message)s",
-    datefmt="%Y-%m-%d %H:%M:%S",
-)
+# HTTP failures are printed by the middleware below.
+logging.disable(logging.CRITICAL)
 
 app = FastAPI(
     title="Smart Pantry API",
     version="0.1.0",
     lifespan=lifespan,
 )
+
+
+@app.middleware("http")
+async def print_http_errors(request, call_next):
+    try:
+        response = await call_next(request)
+    except Exception:
+        response = JSONResponse(status_code=500, content={"detail": "Internal Server Error"})
+    if response.status_code >= 400:
+        print(f"HTTP {response.status_code} {request.method} {request.url.path}", flush=True)
+    return response
 
 
 app.include_router(auth_router)

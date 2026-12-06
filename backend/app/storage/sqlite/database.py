@@ -1,3 +1,4 @@
+import os
 from pathlib import Path
 
 from sqlalchemy import URL, create_engine, event
@@ -5,7 +6,9 @@ from sqlalchemy.orm import sessionmaker
 
 BACKEND_DIR = Path(__file__).resolve().parents[3]
 # путь к файлу базы
-DB_PATH = BACKEND_DIR/"data"/"pantry.sqlite3"
+DB_PATH = Path(os.getenv('SQLITE_PATH', str(BACKEND_DIR / 'data' / 'pantry.sqlite3')))
+if not DB_PATH.is_absolute():
+    DB_PATH = BACKEND_DIR / DB_PATH
 DB_PATH.parent.mkdir(parents=True, exist_ok=True)
 
 # настраивает SQLAlchemy для SQLite

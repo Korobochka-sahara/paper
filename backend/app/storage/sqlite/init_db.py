@@ -1,34 +1,38 @@
-from app.models.base import Base
-from app.models.household import Household
-from app.models.household_member import HouseholdMember
-from app.models.inventory_item import InventoryItem
-from app.models.product import Product
-from app.models.refresh_token import RefreshToken
-from app.models.tracked_product import TrackedProduct
-from app.models.user import User
+from sqlalchemy import inspect
+
 from app.storage.sqlite.database import DB_PATH, engine
-from app.storage.sqlite.models import SQLiteProduct
+from app.storage.sqlite.models import SQLiteBase
 
 
 def main() -> None:
-    # создаём таблицы
-    assert Product.__table__.name == SQLiteProduct.__table__.name
+    with engine.begin() as connection:
+        # Keep schema changes together, including on older sqlite3 transaction modes.
+        connection.exec_driver_sql("BEGIN IMMEDIATE")
+        SQLiteBase.metadata.create_all(connection)
+        inspector = inspect(connection)
+        for table in SQLiteBase.metadata.sorted_tables:
+            if table.name == "refresh_token":
+                continue
+            columns = {column["name"] for column in inspector.get_columns(table.name)}
+            if table.name == "household_member" and "joined_at" not in columns:
+                # SQLite ADD COLUMN requires a constant default on existing tables.
+                # Use the upgrade time for memberships whose original dates were removed.
+                joined_at = connection.exec_driver_sql(
+                    "SELECT quote(CURRENT_TIMESTAMP)"
+                ).scalar_one()
+                connection.exec_driver_sql(
+                    'ALTER TABLE "household_member" ADD COLUMN '
+                    f'"joined_at" DATETIME NOT NULL DEFAULT {joined_at}'
+                )
 
-    SQLiteProduct.__table__.create(engine, checkfirst=True)
+            for column in ("created_at", "updated_at", "joined_at"):
+                if table.name == "household_member" and column == "joined_at":
+                    continue
+                if column in columns:
+                    connection.exec_driver_sql(
+                        f'ALTER TABLE "{table.name}" DROP COLUMN "{column}"'
+                    )
 
-    Base.metadata.create_all(
-        engine,
-        tables=[
-            User.__table__,
-            Household.__table__,
-            HouseholdMember.__table__,
-            RefreshToken.__table__,
-            InventoryItem.__table__,
-            TrackedProduct.__table__,
-        ],
-    )
-
-    print(f"SQLite initialized: {DB_PATH}")
 
 
 if __name__ == "__main__":

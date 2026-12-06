@@ -10,8 +10,8 @@ class HouseholdCreate(BaseModel):
 class HouseholdResponse(BaseModel):
     id: int
     name: str
-    created_at: datetime
-    updated_at: datetime
+    created_at: datetime | None = None
+    updated_at: datetime | None = None
 
     model_config = ConfigDict(from_attributes=True)
 
@@ -21,7 +21,7 @@ class HouseholdMemberResponse(BaseModel):
     username: str = Field(validation_alias=AliasPath("user", "username"))
     email: EmailStr = Field(validation_alias=AliasPath("user", "email"))
     role: HouseholdRole
-    joined_at: datetime
+    joined_at: datetime | None = None
 
     model_config = ConfigDict(from_attributes=True)
 

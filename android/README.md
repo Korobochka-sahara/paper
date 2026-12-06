@@ -1,6 +1,6 @@
 # Android Smart Pantry
 
-Адрес API задаётся при сборке. Все команды выполняются в C:\Users\korobochka_sahara\projects\smart-pantry\android> 
+Адрес API задаётся при сборке. Все команды выполняются в C:\Users\korobochka_sahara\projects\paper\android
 
 ## Эмулятор
 

@@ -122,7 +122,7 @@ def get_household_members(
         .where(
             HouseholdMember.household_id == household_id,
         )
-        .order_by(HouseholdMember.joined_at)
+        .order_by(HouseholdMember.joined_at, HouseholdMember.user_id)
     )
 
     return list(db.scalars(stmt).all())

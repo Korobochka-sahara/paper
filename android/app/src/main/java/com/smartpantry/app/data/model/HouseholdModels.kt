@@ -6,8 +6,8 @@ import kotlinx.serialization.Serializable
 data class HouseholdResponse(
     val id: Int,
     val name: String,
-    val created_at: String,
-    val updated_at: String
+    val created_at: String? = null,
+    val updated_at: String? = null
 )
 
 @Serializable
@@ -21,7 +21,7 @@ data class HouseholdMemberResponse(
     val username: String,
     val email: String,
     val role: String,
-    val joined_at: String
+    val joined_at: String? = null
 )
 
 @Serializable

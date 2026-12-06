@@ -11,20 +11,17 @@ from app.storage.sqlite.models import SQLiteProduct
 from app.storage.sqlite import inventory_service as sqlite_inventory_service
 from app.storage.sqlite import tracked_product_service as sqlite_tracked_product_service
 from app.storage.errors import ProductConflictError
-from app.models.user import User
+from app.storage.sqlite.models import User
 from app.schemas.auth import RegisterRequest, UserResponse
 from app.storage.sqlite import auth_service as sqlite_auth_service
-from app.storage.postgres import auth_service as postgres_auth_service
 from app.storage.contracts import RefreshTokenState
-from app.models.refresh_token import RefreshToken
+from app.storage.sqlite.models import RefreshToken
 from app.schemas.household import HouseholdCreate, HouseholdMemberAdd, HouseholdMemberResponse, HouseholdResponse
-from app.storage.postgres import household_service as postgres_household_service
 from app.storage.sqlite import household_service as sqlite_household_service
 from app.enums.household import HouseholdRole
 from app.schemas.inventory_item import InventoryItemCreate, InventoryItemResponse, InventoryItemUpdate
 from app.schemas.tracked_product import TrackedProductCreate, TrackedProductResponse, TrackedProductUpdate
-from app.storage.postgres import auxiliary_functions, inventory_service, tracked_product_service
-from app.storage.sqlite import product_matching
+from app.storage.sqlite import auxiliary_functions, product_matching
 
 
 def as_utc(value: datetime) -> datetime:
@@ -63,7 +60,7 @@ class SQLiteStorage:
         return UserResponse.model_validate(row)
 
     def authenticate_user(self, email: str, password: str):
-        row = postgres_auth_service.authenticate_user(self.session, email, password)
+        row = sqlite_auth_service.authenticate_user(self.session, email, password)
         return UserResponse.model_validate(row) if row is not None else None
 
     def get_refresh_token(self, token_hash: str) -> RefreshTokenState | None:
@@ -86,48 +83,48 @@ class SQLiteStorage:
         self.session.commit()
 
     def save_refresh_token(self, user_id: int, refresh_token: str):
-        postgres_auth_service.save_refresh_token(self.session, user_id, refresh_token)
-    
+        sqlite_auth_service.save_refresh_token(self.session, user_id, refresh_token)
+
     def revoke_refresh_token(self, refresh_token: str):
-        return postgres_auth_service.revoke_refresh_token(self.session, refresh_token)
-    
+        return sqlite_auth_service.revoke_refresh_token(self.session, refresh_token)
+
     def cleanup_refresh_tokens(self):
-        return postgres_auth_service.cleanup_refresh_tokens(self.session)
-    
+        return sqlite_auth_service.cleanup_refresh_tokens(self.session)
+
     def create_household(self, household_data: HouseholdCreate, user_id: int):
-        row = postgres_household_service.create_household(self.session, household_data, user_id)
+        row = sqlite_household_service.create_household(self.session, household_data, user_id)
         return HouseholdResponse.model_validate(row)
 
     def get_user_households(self, user_id: int):
-        return [HouseholdResponse.model_validate(row) for row in postgres_household_service.get_user_households(self.session, user_id)]
+        return [HouseholdResponse.model_validate(row) for row in sqlite_household_service.get_user_households(self.session, user_id)]
 
     def get_household_for_user(self, household_id: int, user_id: int):
-        row = postgres_household_service.get_household_for_user(self.session, household_id, user_id)
+        row = sqlite_household_service.get_household_for_user(self.session, household_id, user_id)
         return HouseholdResponse.model_validate(row) if row is not None else None
 
     def get_household_members(self, household_id: int, user_id: int):
-        return [HouseholdMemberResponse.model_validate(row) for row in postgres_household_service.get_household_members(self.session, household_id, user_id)]
+        return [HouseholdMemberResponse.model_validate(row) for row in sqlite_household_service.get_household_members(self.session, household_id, user_id)]
 
     def add_household_member(self, household_id: int, current_user_id: int, member_data: HouseholdMemberAdd):
         row = sqlite_household_service.add_household_member(self.session, household_id, current_user_id, member_data)
         return HouseholdMemberResponse.model_validate(row)
-    
+
     def update_household_member_role(self, household_id: int, current_user_id: int, target_user_id: int, new_role: HouseholdRole):
-        row = postgres_household_service.update_household_member_role(self.session, household_id, current_user_id, target_user_id, new_role)
+        row = sqlite_household_service.update_household_member_role(self.session, household_id, current_user_id, target_user_id, new_role)
         return HouseholdMemberResponse.model_validate(row)
 
     def remove_household_member(self, household_id: int, current_user_id: int, target_user_id: int):
-        return postgres_household_service.remove_household_member(self.session, household_id, current_user_id, target_user_id)
+        return sqlite_household_service.remove_household_member(self.session, household_id, current_user_id, target_user_id)
 
     def leave_household(self, household_id: int, user_id: int):
-        return postgres_household_service.leave_household(self.session, household_id, user_id)
+        return sqlite_household_service.leave_household(self.session, household_id, user_id)
 
     def get_inventory_item(self, household_id: int, product_id: int):
-        row = inventory_service.get_inventory_item(self.session, household_id, product_id)
+        row = sqlite_inventory_service.get_inventory_item(self.session, household_id, product_id)
         return InventoryItemResponse.model_validate(row) if row is not None else None
 
     def get_household_inventory(self, household_id: int):
-        return [InventoryItemResponse.model_validate(row) for row in inventory_service.get_household_inventory(self.session, household_id)]
+        return [InventoryItemResponse.model_validate(row) for row in sqlite_inventory_service.get_household_inventory(self.session, household_id)]
 
     def create_inventory_item(self, household_id: int, user_id: int, item_data: InventoryItemCreate):
         row = sqlite_inventory_service.create_inventory_item(self.session, household_id, user_id, item_data)
@@ -138,25 +135,25 @@ class SQLiteStorage:
         return InventoryItemResponse.model_validate(row)
 
     def delete_inventory_item(self, household_id: int, user_id: int, product_id: int):
-        return inventory_service.delete_inventory_item(self.session, household_id, user_id, product_id)
+        return sqlite_inventory_service.delete_inventory_item(self.session, household_id, user_id, product_id)
 
     def change_inventory_quantity(self, household_id, user_id, product_id, delta):
         row = sqlite_inventory_service.change_inventory_quantity(self.session, household_id, user_id, product_id, delta)
         return InventoryItemResponse.model_validate(row)
 
     def get_household_tracked_products(self, household_id: int):
-        return [TrackedProductResponse.model_validate(row) for row in tracked_product_service.get_household_tracked_products(self.session, household_id)]
-    
+        return [TrackedProductResponse.model_validate(row) for row in sqlite_tracked_product_service.get_household_tracked_products(self.session, household_id)]
+
     def create_tracked_product(self, household_id: int, user_id: int, data: TrackedProductCreate):
         row = sqlite_tracked_product_service.create_tracked_product(self.session, household_id, user_id, data)
         return TrackedProductResponse.model_validate(row)
 
     def update_tracked_product(self, household_id: int, user_id: int, product_id: int, data: TrackedProductUpdate):
-        row = tracked_product_service.update_tracked_product(self.session, household_id, user_id, product_id, data)
+        row = sqlite_tracked_product_service.update_tracked_product(self.session, household_id, user_id, product_id, data)
         return TrackedProductResponse.model_validate(row)
 
     def delete_tracked_product(self, household_id: int, user_id: int, product_id: int):
-        return tracked_product_service.delete_tracked_product(self.session, household_id, user_id, product_id)
+        return sqlite_tracked_product_service.delete_tracked_product(self.session, household_id, user_id, product_id)
 
     def get_low_stock_products(self, household_id: int):
         return [(TrackedProductResponse.model_validate(row), qty) for row, qty in sqlite_tracked_product_service.get_low_stock_products(self.session, household_id)]

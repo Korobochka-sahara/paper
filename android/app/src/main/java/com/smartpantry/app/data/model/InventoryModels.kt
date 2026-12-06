@@ -8,8 +8,8 @@ data class InventoryItemResponse(
     val product_id: Int,
     @Serializable(with = DecimalQuantitySerializer::class)
     val quantity: Double,
-    val created_at: String,
-    val updated_at: String
+    val created_at: String? = null,
+    val updated_at: String? = null
 )
 
 @Serializable
