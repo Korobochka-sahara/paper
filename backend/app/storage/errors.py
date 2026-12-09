@@ -38,3 +38,6 @@ class InventoryConflictError(Exception):
 
 class InventoryNotFoundError(Exception):
     pass
+
+class RefreshTokenConflictError(Exception):
+    pass

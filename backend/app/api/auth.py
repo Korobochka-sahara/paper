@@ -16,6 +16,7 @@ from app.security import (
     decode_refresh_token,
     get_current_user,
 )
+from app.storage.errors import RefreshTokenConflictError
 
 
 
@@ -111,7 +112,13 @@ def refresh(
         refresh_token,
     )
 
-    db.commit()
+    try:
+        db.commit()
+    except RefreshTokenConflictError as error:
+        raise HTTPException(
+            status_code=status.HTTP_401_UNAUTHORIZED,
+            detail=str(error),
+        ) from error
 
     return TokenResponse(
         access_token=access_token,
