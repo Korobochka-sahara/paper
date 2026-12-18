@@ -4,7 +4,7 @@
 
 - `mineru.py` — HTTP-клиент ML OCR-сервиса.
 - `ocr_service.py` — координация MinerU, Qwen-парсера и product matching; не записывает распознанные позиции в инвентарь.
-- `receipt_parser.py` — вспомогательная/ранняя реализация парсинга Markdown; проверь её использование перед расширением.
+- `receipt_parser.py` — отдельная реализация парсера. OCRService импортирует `parse_receipt` из [ml/ocr_service/receipt_parser.py](../../../ml/ocr_service/receipt_parser.py).
 
 Пример вызова общего хранилища в `OCRService`:
 

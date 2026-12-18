@@ -1,0 +1,666 @@
+2026-12-17T19:25:33.2567708+03:00 --houses 16 --products 1000 --clients 1 2 4 8 16 --requests 400 --warmup 20 --repeat 3
+Run 1: postgres
+ Network pantry-load-test_default  Creating
+ Network pantry-load-test_default  Created
+ Container pantry-load-test-postgres-1  Creating
+ Container pantry-load-test-postgres-1  Created
+ Container pantry-load-test-postgres-1  Starting
+ Container pantry-load-test-postgres-1  Started
+ Container pantry-load-test-postgres-1  Waiting
+ Container pantry-load-test-postgres-1  Healthy
+INFO  [alembic.runtime.migration] Context impl PostgresqlImpl.
+INFO  [alembic.runtime.migration] Will assume transactional DDL.
+INFO  [alembic.runtime.migration] Running upgrade  -> d9a47c50e4de, clean schema
+INFO  [alembic.runtime.migration] Running upgrade d9a47c50e4de -> d15f098f1062, add refresh tokens
+INFO  [alembic.runtime.migration] Running upgrade d15f098f1062 -> f490bc00d211, add household role enum
+INFO  [alembic.runtime.migration] Running upgrade f490bc00d211 -> 2a17cf716572, replace category table with product category enum
+INFO  [alembic.runtime.migration] Running upgrade 2a17cf716572 -> e6ef66e5f375, remove inventory_event and upgrate inventory_item
+INFO  [alembic.runtime.migration] Running upgrade e6ef66e5f375 -> caea14f515ca, remove purchase_date from inventory_item
+INFO  [alembic.runtime.migration] Running upgrade caea14f515ca -> 25132b8228e8, remove unit
+INFO  [alembic.runtime.migration] Running upgrade 25132b8228e8 -> 8c1b7d4a92ef, refactor composite keys and receipts
+INFO  [alembic.runtime.migration] Running upgrade 8c1b7d4a92ef -> 9492265346a0, delete receipt and receipt_item
+INFO  [alembic.runtime.migration] Running upgrade 9492265346a0 -> 9993d151d3b7, emun ��� product
+INFO  [alembic.runtime.migration] Running upgrade 25132b8228e8 -> 7d1c4ab92f10, Allow duplicate usernames.
+INFO  [alembic.runtime.migration] Running upgrade 7d1c4ab92f10, 9993d151d3b7 -> afda5ea8a781, merge branches
+INFO  [alembic.runtime.migration] Running upgrade afda5ea8a781 -> b6c2d9e41001, Fractional stock thresholds and indexed receipt candidate search.
+1 product 99.76 
+1 search 36.38 
+1 members 52.42 
+1 inventory 60.01 
+1 low_stock 56.77 
+1 write_separate 32.75 
+1 write_shared 33.56 
+1 mixed 53.61 
+2 product 149.67 
+2 search 52.82 
+2 members 85.1 
+2 inventory 101.27 
+2 low_stock 88.84 
+2 write_separate 51.92 
+2 write_shared 53.1 
+2 mixed 86.72 
+4 product 192.05 
+4 search 62.3 
+4 members 104.29 
+4 inventory 113.87 
+4 low_stock 112.85 
+4 write_separate 66.63 
+4 write_shared 64.66 
+4 mixed 105.05 
+8 product 178.36 
+8 search 67.15 
+8 members 100.02 
+8 inventory 114.47 
+8 low_stock 110.86 
+8 write_separate 64.79 
+8 write_shared 63.68 
+8 mixed 103.27 
+16 product 182.83 
+16 search 65.84 
+16 members 102.39 
+16 inventory 114.39 
+16 low_stock 110.25 
+16 write_separate 64.17 
+16 write_shared 63.22 
+16 mixed 102.03 
+ Container pantry-load-test-postgres-1  Stopping
+ Container pantry-load-test-postgres-1  Stopped
+ Container pantry-load-test-postgres-1  Removing
+ Container pantry-load-test-postgres-1  Removed
+ Network pantry-load-test_default  Removing
+ Network pantry-load-test_default  Removed
+Run 1: sqlite
+1 product 181.57 
+1 search 20.54 
+1 members 90.27 
+1 inventory 101.4 
+1 low_stock 95.7 
+1 write_separate 47.86 
+1 write_shared 48.18 
+1 mixed 87.42 
+2 product 236.6 
+2 search 20.57 
+2 members 128.25 
+2 inventory 136.7 
+2 low_stock 134.09 
+2 write_separate 43.41 
+2 write_shared 44.06 
+2 mixed 110.63 
+4 product 224.44 
+4 search 18.25 
+4 members 134.01 
+4 inventory 146.66 
+4 low_stock 131.68 
+4 write_separate 47.06 
+4 write_shared 46.79 
+4 mixed 111.85 
+8 product 255.16 
+8 search 14.54 
+8 members 137.43 
+8 inventory 138.87 
+8 low_stock 142.62 
+8 write_separate 45.47 
+8 write_shared 45.98 
+8 mixed 124.71 
+16 product 258.38 
+16 search 13.21 
+16 members 130.83 
+16 inventory 147.45 
+16 low_stock 137.14 
+HTTP 500 POST /households/6/inventory
+HTTP 500 POST /households/7/inventory
+HTTP 500 POST /households/1/inventory
+16 write_separate 47.66 POST /households/1/inventory: expected 201, got 500. Internal Server Error
+Run 1: mongo
+ Network pantry-load-test_default  Creating
+ Network pantry-load-test_default  Created
+ Container pantry-load-test-mongo-1  Creating
+ Container pantry-load-test-mongo-1  Created
+ Container pantry-load-test-mongo-1  Starting
+ Container pantry-load-test-mongo-1  Started
+ Container pantry-load-test-mongo-1  Waiting
+ Container pantry-load-test-mongo-1  Healthy
+1 product 143.71 
+1 search 21.53 
+1 members 81.49 
+1 inventory 82.9 
+1 low_stock 75.63 
+1 write_separate 45.48 
+1 write_shared 46.28 
+1 mixed 74.12 
+2 product 215.89 
+2 search 22.55 
+2 members 114.73 
+2 inventory 124.26 
+2 low_stock 112.13 
+2 write_separate 73.63 
+2 write_shared 68.78 
+2 mixed 123.52 
+4 product 248.94 
+4 search 22.55 
+4 members 163.04 
+4 inventory 165.33 
+4 low_stock 155.56 
+4 write_separate 109.84 
+4 write_shared 64.26 
+4 mixed 157.0 
+8 product 278.59 
+8 search 22.29 
+8 members 171.06 
+8 inventory 164.11 
+8 low_stock 168.72 
+8 write_separate 121.28 
+8 write_shared 60.43 
+8 mixed 164.63 
+16 product 257.93 
+16 search 21.94 
+16 members 165.72 
+16 inventory 170.79 
+16 low_stock 160.74 
+16 write_separate 121.82 
+16 write_shared 63.28 
+16 mixed 152.8 
+ Container pantry-load-test-mongo-1  Stopping
+ Container pantry-load-test-mongo-1  Stopped
+ Container pantry-load-test-mongo-1  Removing
+ Container pantry-load-test-mongo-1  Removed
+ Network pantry-load-test_default  Removing
+ Network pantry-load-test_default  Removed
+Run 1: neo4j
+ Network pantry-load-test_default  Creating
+ Network pantry-load-test_default  Created
+ Container pantry-load-test-neo4j-1  Creating
+ Container pantry-load-test-neo4j-1  Created
+ Container pantry-load-test-neo4j-1  Starting
+ Container pantry-load-test-neo4j-1  Started
+ Container pantry-load-test-neo4j-1  Waiting
+ Container pantry-load-test-neo4j-1  Healthy
+1 product 119.91 
+1 search 5.75 
+1 members 49.32 
+1 inventory 54.83 
+1 low_stock 59.77 
+1 write_separate 30.52 
+1 write_shared 35.15 
+1 mixed 49.27 
+2 product 153.35 
+2 search 3.26 
+2 members 65.88 
+2 inventory 66.07 
+2 low_stock 72.15 
+2 write_separate 38.39 
+2 write_shared 33.69 
+2 mixed 67.72 
+4 product 145.87 
+4 search 2.84 
+4 members 91.03 
+4 inventory 82.33 
+4 low_stock 96.32 
+4 write_separate 62.19 
+4 write_shared 38.93 
+4 mixed 87.56 
+8 product 187.56 
+8 search 3.11 
+8 members 93.94 
+8 inventory 90.1 
+8 low_stock 105.74 
+8 write_separate 64.54 
+8 write_shared 37.11 
+8 mixed 103.73 
+16 product 203.37 
+16 search 3.63 
+16 members 103.92 
+16 inventory 98.2 
+16 low_stock 120.27 
+16 write_separate 68.62 
+16 write_shared 41.98 
+16 mixed 109.42 
+ Container pantry-load-test-neo4j-1  Stopping
+ Container pantry-load-test-neo4j-1  Stopped
+ Container pantry-load-test-neo4j-1  Removing
+ Container pantry-load-test-neo4j-1  Removed
+ Network pantry-load-test_default  Removing
+ Network pantry-load-test_default  Removed
+Run 2: sqlite
+1 product 191.05 
+1 search 24.04 
+1 members 102.34 
+1 inventory 121.94 
+1 low_stock 113.93 
+1 write_separate 52.22 
+1 write_shared 52.3 
+1 mixed 98.31 
+2 product 248.08 
+2 search 23.38 
+2 members 144.03 
+2 inventory 166.15 
+2 low_stock 154.85 
+2 write_separate 45.02 
+2 write_shared 45.65 
+2 mixed 125.14 
+4 product 269.26 
+4 search 18.5 
+4 members 127.13 
+4 inventory 134.39 
+4 low_stock 135.2 
+4 write_separate 38.09 
+4 write_shared 37.33 
+4 mixed 110.8 
+8 product 224.69 
+8 search 13.08 
+8 members 125.39 
+8 inventory 142.91 
+8 low_stock 134.15 
+8 write_separate 36.83 
+8 write_shared 37.53 
+8 mixed 113.8 
+16 product 231.45 
+16 search 13.16 
+16 members 145.84 
+16 inventory 143.6 
+16 low_stock 141.83 
+16 write_separate 42.21 
+16 write_shared 41.4 
+16 mixed 127.49 
+Run 2: mongo
+ Network pantry-load-test_default  Creating
+ Network pantry-load-test_default  Created
+ Container pantry-load-test-mongo-1  Creating
+ Container pantry-load-test-mongo-1  Created
+ Container pantry-load-test-mongo-1  Starting
+ Container pantry-load-test-mongo-1  Started
+ Container pantry-load-test-mongo-1  Waiting
+ Container pantry-load-test-mongo-1  Healthy
+1 product 159.71 
+1 search 23.99 
+1 members 77.66 
+1 inventory 72.21 
+1 low_stock 72.05 
+1 write_separate 43.97 
+1 write_shared 40.22 
+1 mixed 62.0 
+2 product 199.17 
+2 search 21.96 
+2 members 98.35 
+2 inventory 95.51 
+2 low_stock 92.59 
+2 write_separate 60.95 
+2 write_shared 51.93 
+2 mixed 95.4 
+4 product 223.21 
+4 search 19.91 
+4 members 137.76 
+4 inventory 143.73 
+4 low_stock 139.69 
+4 write_separate 98.91 
+4 write_shared 52.51 
+4 mixed 138.65 
+8 product 236.36 
+8 search 21.93 
+8 members 155.08 
+8 inventory 164.28 
+8 low_stock 161.04 
+8 write_separate 114.62 
+8 write_shared 60.25 
+8 mixed 175.94 
+16 product 319.93 
+16 search 24.42 
+16 members 153.83 
+16 inventory 161.86 
+16 low_stock 161.82 
+16 write_separate 112.31 
+16 write_shared 60.17 
+16 mixed 157.59 
+ Container pantry-load-test-mongo-1  Stopping
+ Container pantry-load-test-mongo-1  Stopped
+ Container pantry-load-test-mongo-1  Removing
+ Container pantry-load-test-mongo-1  Removed
+ Network pantry-load-test_default  Removing
+ Network pantry-load-test_default  Removed
+Run 2: neo4j
+ Network pantry-load-test_default  Creating
+ Network pantry-load-test_default  Created
+ Container pantry-load-test-neo4j-1  Creating
+ Container pantry-load-test-neo4j-1  Created
+ Container pantry-load-test-neo4j-1  Starting
+ Container pantry-load-test-neo4j-1  Started
+ Container pantry-load-test-neo4j-1  Waiting
+ Container pantry-load-test-neo4j-1  Healthy
+1 product 109.66 
+1 search 4.57 
+1 members 49.0 
+1 inventory 51.23 
+1 low_stock 54.84 
+1 write_separate 27.59 
+1 write_shared 28.74 
+1 mixed 52.72 
+2 product 154.45 
+2 search 3.42 
+2 members 75.63 
+2 inventory 75.15 
+2 low_stock 90.09 
+2 write_separate 46.94 
+2 write_shared 39.95 
+2 mixed 78.26 
+4 product 180.91 
+4 search 3.08 
+4 members 92.0 
+4 inventory 82.11 
+4 low_stock 99.98 
+4 write_separate 61.58 
+4 write_shared 39.59 
+4 mixed 92.47 
+8 product 188.62 
+8 search 3.08 
+8 members 92.49 
+8 inventory 85.7 
+8 low_stock 103.7 
+8 write_separate 61.13 
+8 write_shared 40.19 
+8 mixed 90.58 
+16 product 200.38 
+16 search 2.95 
+16 members 84.8 
+16 inventory 74.64 
+16 low_stock 85.33 
+16 write_separate 54.22 
+16 write_shared 31.11 
+16 mixed 80.08 
+ Container pantry-load-test-neo4j-1  Stopping
+ Container pantry-load-test-neo4j-1  Stopped
+ Container pantry-load-test-neo4j-1  Removing
+ Container pantry-load-test-neo4j-1  Removed
+ Network pantry-load-test_default  Removing
+ Network pantry-load-test_default  Removed
+Run 2: postgres
+ Network pantry-load-test_default  Creating
+ Network pantry-load-test_default  Created
+ Container pantry-load-test-postgres-1  Creating
+ Container pantry-load-test-postgres-1  Created
+ Container pantry-load-test-postgres-1  Starting
+ Container pantry-load-test-postgres-1  Started
+ Container pantry-load-test-postgres-1  Waiting
+ Container pantry-load-test-postgres-1  Healthy
+INFO  [alembic.runtime.migration] Context impl PostgresqlImpl.
+INFO  [alembic.runtime.migration] Will assume transactional DDL.
+INFO  [alembic.runtime.migration] Running upgrade  -> d9a47c50e4de, clean schema
+INFO  [alembic.runtime.migration] Running upgrade d9a47c50e4de -> d15f098f1062, add refresh tokens
+INFO  [alembic.runtime.migration] Running upgrade d15f098f1062 -> f490bc00d211, add household role enum
+INFO  [alembic.runtime.migration] Running upgrade f490bc00d211 -> 2a17cf716572, replace category table with product category enum
+INFO  [alembic.runtime.migration] Running upgrade 2a17cf716572 -> e6ef66e5f375, remove inventory_event and upgrate inventory_item
+INFO  [alembic.runtime.migration] Running upgrade e6ef66e5f375 -> caea14f515ca, remove purchase_date from inventory_item
+INFO  [alembic.runtime.migration] Running upgrade caea14f515ca -> 25132b8228e8, remove unit
+INFO  [alembic.runtime.migration] Running upgrade 25132b8228e8 -> 8c1b7d4a92ef, refactor composite keys and receipts
+INFO  [alembic.runtime.migration] Running upgrade 8c1b7d4a92ef -> 9492265346a0, delete receipt and receipt_item
+INFO  [alembic.runtime.migration] Running upgrade 9492265346a0 -> 9993d151d3b7, emun ��� product
+INFO  [alembic.runtime.migration] Running upgrade 25132b8228e8 -> 7d1c4ab92f10, Allow duplicate usernames.
+INFO  [alembic.runtime.migration] Running upgrade 7d1c4ab92f10, 9993d151d3b7 -> afda5ea8a781, merge branches
+INFO  [alembic.runtime.migration] Running upgrade afda5ea8a781 -> b6c2d9e41001, Fractional stock thresholds and indexed receipt candidate search.
+1 product 89.32 
+1 search 30.62 
+1 members 46.55 
+1 inventory 55.36 
+1 low_stock 51.77 
+1 write_separate 31.72 
+1 write_shared 32.85 
+1 mixed 51.91 
+2 product 142.27 
+2 search 45.13 
+2 members 86.27 
+2 inventory 92.87 
+2 low_stock 94.47 
+2 write_separate 51.56 
+2 write_shared 50.72 
+2 mixed 81.84 
+4 product 178.41 
+4 search 57.65 
+4 members 98.83 
+4 inventory 111.95 
+4 low_stock 105.8 
+4 write_separate 63.67 
+4 write_shared 63.6 
+4 mixed 97.8 
+8 product 174.69 
+8 search 61.39 
+8 members 96.48 
+8 inventory 106.02 
+8 low_stock 104.86 
+8 write_separate 63.65 
+8 write_shared 63.37 
+8 mixed 96.94 
+16 product 173.68 
+16 search 58.24 
+16 members 102.69 
+16 inventory 105.86 
+16 low_stock 111.05 
+16 write_separate 59.77 
+16 write_shared 61.02 
+16 mixed 98.12 
+ Container pantry-load-test-postgres-1  Stopping
+ Container pantry-load-test-postgres-1  Stopped
+ Container pantry-load-test-postgres-1  Removing
+ Container pantry-load-test-postgres-1  Removed
+ Network pantry-load-test_default  Removing
+ Network pantry-load-test_default  Removed
+Run 3: mongo
+ Network pantry-load-test_default  Creating
+ Network pantry-load-test_default  Created
+ Container pantry-load-test-mongo-1  Creating
+ Container pantry-load-test-mongo-1  Created
+ Container pantry-load-test-mongo-1  Starting
+ Container pantry-load-test-mongo-1  Started
+ Container pantry-load-test-mongo-1  Waiting
+ Container pantry-load-test-mongo-1  Healthy
+1 product 137.83 
+1 search 17.3 
+1 members 72.25 
+1 inventory 70.14 
+1 low_stock 68.86 
+1 write_separate 40.08 
+1 write_shared 40.68 
+1 mixed 68.47 
+2 product 185.5 
+2 search 21.0 
+2 members 105.48 
+2 inventory 110.91 
+2 low_stock 97.44 
+2 write_separate 66.91 
+2 write_shared 50.62 
+2 mixed 102.56 
+4 product 222.64 
+4 search 20.42 
+4 members 135.57 
+4 inventory 140.99 
+4 low_stock 144.52 
+4 write_separate 105.74 
+4 write_shared 58.36 
+4 mixed 137.89 
+8 product 245.51 
+8 search 19.65 
+8 members 158.1 
+8 inventory 154.02 
+8 low_stock 156.85 
+8 write_separate 107.16 
+8 write_shared 55.66 
+8 mixed 141.55 
+16 product 251.99 
+16 search 20.96 
+16 members 156.72 
+16 inventory 170.81 
+16 low_stock 165.17 
+16 write_separate 116.31 
+16 write_shared 55.59 
+16 mixed 157.75 
+ Container pantry-load-test-mongo-1  Stopping
+ Container pantry-load-test-mongo-1  Stopped
+ Container pantry-load-test-mongo-1  Removing
+ Container pantry-load-test-mongo-1  Removed
+ Network pantry-load-test_default  Removing
+ Network pantry-load-test_default  Removed
+Run 3: neo4j
+ Network pantry-load-test_default  Creating
+ Network pantry-load-test_default  Created
+ Container pantry-load-test-neo4j-1  Creating
+ Container pantry-load-test-neo4j-1  Created
+ Container pantry-load-test-neo4j-1  Starting
+ Container pantry-load-test-neo4j-1  Started
+ Container pantry-load-test-neo4j-1  Waiting
+ Container pantry-load-test-neo4j-1  Healthy
+1 product 100.92 
+1 search 4.11 
+1 members 42.62 
+1 inventory 42.61 
+1 low_stock 48.0 
+1 write_separate 22.73 
+1 write_shared 25.96 
+1 mixed 49.37 
+2 product 151.84 
+2 search 3.49 
+2 members 85.06 
+2 inventory 77.7 
+2 low_stock 83.14 
+2 write_separate 46.8 
+2 write_shared 36.02 
+2 mixed 84.17 
+4 product 200.96 
+4 search 3.48 
+4 members 83.6 
+4 inventory 75.55 
+4 low_stock 80.22 
+4 write_separate 51.2 
+4 write_shared 35.1 
+4 mixed 84.83 
+8 product 162.53 
+8 search 2.76 
+8 members 83.42 
+8 inventory 78.94 
+8 low_stock 91.4 
+8 write_separate 55.75 
+8 write_shared 33.78 
+8 mixed 81.65 
+16 product 177.76 
+16 search 2.76 
+16 members 88.69 
+16 inventory 82.52 
+16 low_stock 90.11 
+16 write_separate 60.13 
+16 write_shared 35.62 
+16 mixed 88.22 
+ Container pantry-load-test-neo4j-1  Stopping
+ Container pantry-load-test-neo4j-1  Stopped
+ Container pantry-load-test-neo4j-1  Removing
+ Container pantry-load-test-neo4j-1  Removed
+ Network pantry-load-test_default  Removing
+ Network pantry-load-test_default  Removed
+Run 3: postgres
+ Network pantry-load-test_default  Creating
+ Network pantry-load-test_default  Created
+ Container pantry-load-test-postgres-1  Creating
+ Container pantry-load-test-postgres-1  Created
+ Container pantry-load-test-postgres-1  Starting
+ Container pantry-load-test-postgres-1  Started
+ Container pantry-load-test-postgres-1  Waiting
+ Container pantry-load-test-postgres-1  Healthy
+INFO  [alembic.runtime.migration] Context impl PostgresqlImpl.
+INFO  [alembic.runtime.migration] Will assume transactional DDL.
+INFO  [alembic.runtime.migration] Running upgrade  -> d9a47c50e4de, clean schema
+INFO  [alembic.runtime.migration] Running upgrade d9a47c50e4de -> d15f098f1062, add refresh tokens
+INFO  [alembic.runtime.migration] Running upgrade d15f098f1062 -> f490bc00d211, add household role enum
+INFO  [alembic.runtime.migration] Running upgrade f490bc00d211 -> 2a17cf716572, replace category table with product category enum
+INFO  [alembic.runtime.migration] Running upgrade 2a17cf716572 -> e6ef66e5f375, remove inventory_event and upgrate inventory_item
+INFO  [alembic.runtime.migration] Running upgrade e6ef66e5f375 -> caea14f515ca, remove purchase_date from inventory_item
+INFO  [alembic.runtime.migration] Running upgrade caea14f515ca -> 25132b8228e8, remove unit
+INFO  [alembic.runtime.migration] Running upgrade 25132b8228e8 -> 8c1b7d4a92ef, refactor composite keys and receipts
+INFO  [alembic.runtime.migration] Running upgrade 8c1b7d4a92ef -> 9492265346a0, delete receipt and receipt_item
+INFO  [alembic.runtime.migration] Running upgrade 9492265346a0 -> 9993d151d3b7, emun ��� product
+INFO  [alembic.runtime.migration] Running upgrade 25132b8228e8 -> 7d1c4ab92f10, Allow duplicate usernames.
+INFO  [alembic.runtime.migration] Running upgrade 7d1c4ab92f10, 9993d151d3b7 -> afda5ea8a781, merge branches
+INFO  [alembic.runtime.migration] Running upgrade afda5ea8a781 -> b6c2d9e41001, Fractional stock thresholds and indexed receipt candidate search.
+1 product 99.37 
+1 search 41.85 
+1 members 56.98 
+1 inventory 67.31 
+1 low_stock 64.29 
+1 write_separate 32.67 
+1 write_shared 31.36 
+1 mixed 51.22 
+2 product 149.39 
+2 search 46.3 
+2 members 81.6 
+2 inventory 91.93 
+2 low_stock 89.09 
+2 write_separate 50.42 
+2 write_shared 51.26 
+2 mixed 83.59 
+4 product 217.91 
+4 search 64.5 
+4 members 93.91 
+4 inventory 113.23 
+4 low_stock 99.86 
+4 write_separate 60.02 
+4 write_shared 59.19 
+4 mixed 96.9 
+8 product 167.64 
+8 search 56.68 
+8 members 98.35 
+8 inventory 106.32 
+8 low_stock 103.71 
+8 write_separate 58.9 
+8 write_shared 53.38 
+8 mixed 85.72 
+16 product 159.04 
+16 search 50.57 
+16 members 75.21 
+16 inventory 92.53 
+16 low_stock 78.46 
+16 write_separate 48.98 
+16 write_shared 53.41 
+16 mixed 89.37 
+ Container pantry-load-test-postgres-1  Stopping
+ Container pantry-load-test-postgres-1  Stopped
+ Container pantry-load-test-postgres-1  Removing
+ Container pantry-load-test-postgres-1  Removed
+ Network pantry-load-test_default  Removing
+ Network pantry-load-test_default  Removed
+Run 3: sqlite
+1 product 192.21 
+1 search 23.2 
+1 members 96.52 
+1 inventory 112.14 
+1 low_stock 104.19 
+1 write_separate 41.23 
+1 write_shared 41.17 
+1 mixed 84.64 
+2 product 256.11 
+2 search 22.22 
+2 members 133.34 
+2 inventory 149.75 
+2 low_stock 141.27 
+2 write_separate 35.26 
+2 write_shared 34.4 
+2 mixed 101.47 
+4 product 267.24 
+4 search 19.25 
+4 members 133.59 
+4 inventory 144.94 
+4 low_stock 151.74 
+4 write_separate 36.53 
+4 write_shared 35.9 
+4 mixed 112.62 
+8 product 288.62 
+8 search 15.45 
+8 members 149.28 
+8 inventory 169.32 
+8 low_stock 147.98 
+8 write_separate 35.81 
+8 write_shared 35.83 
+8 mixed 120.37 
+16 product 279.38 
+16 search 13.66 
+16 members 121.25 
+16 inventory 133.81 
+16 low_stock 129.15 
+16 write_separate 44.98 
+16 write_shared 34.96 
+16 mixed 106.99 
+2026-12-17T20:59:39.2556509+03:00 exit=1

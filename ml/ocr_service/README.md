@@ -15,4 +15,4 @@ curl.exe http://127.0.0.1:8001/health
 curl.exe -X POST "http://127.0.0.1:8001/ocr" -F "file=../test_images/receipt_01.jpg;type=image/jpeg"
 ```
 
-В контейнере сервис должен слушать `0.0.0.0:8001`. Настройки: `MINERU_TIER` (`standard` по умолчанию). Не выводите содержимое чеков целиком в обычные production-логи.
+Уровень обработки задаёт `MINERU_TIER`. По умолчанию используется `standard`.

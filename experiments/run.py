@@ -1,4 +1,4 @@
-"""One HTTP contract scenario for every supported storage backend."""
+"""1 HTTP сценарий для каждого СУБД"""
 import argparse
 from concurrent.futures import ThreadPoolExecutor
 from decimal import Decimal

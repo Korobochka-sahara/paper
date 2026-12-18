@@ -3,7 +3,6 @@
 **/.env
 **/.env.*
 !**/.env.example
-!backend/.env.test
 
 # Python environments and generated files
 **/.venv/
@@ -40,6 +39,3 @@ local.properties
 .DS_Store
 Thumbs.db
 Desktop.ini
-
-TODO.md
-AGENTS.md

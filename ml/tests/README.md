@@ -4,7 +4,7 @@
 
 ## Подготовка
 
-Активируй ML-окружение, установи `ml/requirements.txt`. Для `test_receipt_parser_llm.py` запусти Ollama и загрузи модель:
+Активируйте `backend/.venv` с зависимостями из `backend/requirements.txt`. Тесты импортируют Python-клиент `ollama` и запускаются через `pytest`. Оба пакета есть в окружении backend. Для `test_receipt_parser_llm.py` запустите Ollama и загрузите модель:
 
 ```powershell
 ollama pull qwen2.5:7b-instruct

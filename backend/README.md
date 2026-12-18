@@ -1,6 +1,6 @@
 # Backend — запуск приложения
 
-Реализованы адаптеры `postgres`, `sqlite` и `neo4j`. `mongo`/`mongodb` распознаются фабрикой, но адаптер отсутствует.
+Реализованы `postgres`, `sqlite`, `mongo` (псевдоним `mongodb`) и `neo4j`. Здесь описан ручной запуск. [Нагрузочный тест](../experiments/README.md) сам запускает API и временные базы.
 
 ## 1. Окружение Python
 
@@ -32,6 +32,8 @@ NEO4J_URI=bolt://127.0.0.1:7687
 NEO4J_USERNAME=neo4j
 NEO4J_PASSWORD=<пароль вашего контейнера Neo4j>
 NEO4J_DATABASE=neo4j
+MONGO_URI=mongodb://127.0.0.1:27017/?replicaSet=rs0&directConnection=true
+MONGO_DATABASE=smart_pantry_mongo
 MINERU_BASE_URL=http://127.0.0.1:8001
 ```
 
@@ -76,17 +78,6 @@ cd backend
 
 При запуске применяются миграции Alembic к базе из DATABASE_URL.
 
-Для отдельного тестового PostgreSQL из корня:
-
-```powershell
-docker compose --profile test up -d --wait postgres-test
-cd backend
-$env:DATABASE_URL = 'postgresql://smart_pantry_test:smart_pantry_test_password@127.0.0.1:5434/smart_pantry_test'
-.\run_local.ps1 -Storage postgres -Port 8000
-```
-
-Общий тест всё равно запускается той же HTTP-командой. TEST_DATABASE_URL и `backend/.env.test` общему сценарию не нужны. После остановки API удалите переопределение `Remove-Item Env:DATABASE_URL -ErrorAction SilentlyContinue`, чтобы следующий запуск читал обычный `.env`. Тестовый контейнер хранит данные в tmpfs, после остановки контейнера его данные теряются.
-
 ## 4. Neo4j
 
 Если контейнер `paper-neo4j` уже создан:
@@ -116,6 +107,21 @@ docker run -d --name paper-neo4j `
 
 Подготовка создаёт ограничения и счётчики ID. FastAPI открывает драйвер на время работы приложения и сессию на каждый запрос. Количества хранятся целыми тысячными, в API преобразуются в Decimal. [Устройство файлов Neo4j](app/storage/neo4j/README.md).
 
+## MongoDB
+
+Адаптер использует транзакции. Для локальной разработки можно создать одноузловой replica set на свободном порту 27017. Выполните из корня при активном виртуальном окружении
+
+```powershell
+docker run -d --name paper-mongo -p 127.0.0.1:27017:27017 -v paper_mongo_data:/data/db mongo:8.0 mongod --replSet rs0 --bind_ip_all
+# После запуска mongod однократно инициализируйте набор
+docker exec paper-mongo mongosh --quiet --eval 'rs.initiate({_id:"rs0",members:[{_id:0,host:"localhost:27017"}]})'
+docker exec paper-mongo mongosh --quiet --eval 'db.hello().isWritablePrimary'
+# Когда проверка вернула true
+.\backend\run_local.ps1 -Storage mongo
+```
+
+Для существующего контейнера достаточно `docker start paper-mongo`. После остановки API используйте `docker stop paper-mongo`. Том сохраняется. В этом локальном примере нет аутентификации. Не публикуйте порт во внешнюю сеть.
+
 ## 5. Проверка приложения
 
 При успешном запуске API работает по адресу `http://127.0.0.1:8000/`, Swagger — `http://127.0.0.1:8000/docs`. Консоль сервера обычно пуста. В ней выводятся HTTP-ошибки 400–599, включая ожидаемые отрицательные проверки теста.
@@ -141,8 +147,6 @@ cd C:\Users\korobochka_sahara\projects\paper
 docker compose stop postgres
 docker stop paper-neo4j
 ```
-
-Для тестового PostgreSQL — `docker compose --profile test stop postgres-test`.
 
 ## 7. Android и OCR
 

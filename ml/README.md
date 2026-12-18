@@ -44,7 +44,7 @@ ollama pull qwen2.5:7b-instruct
 
 ## Тесты и эксперименты
 
-Из корня репозитория:
+Из корня репозитория запустите pytest в окружении [backend](../backend/README.md). Для двух следующих скриптов понадобятся [отдельные зависимости OCR](ocr/README.md).
 
 ```powershell
 python -m pytest ml/tests -v
@@ -52,4 +52,4 @@ python ml/ocr/easyocr_test.py
 python ml/ocr/paddleocr_test.py
 ```
 
-Для CLI MinerU и трактовки результатов см. `ocr_service/README.md`. JSON-результаты — исследовательские артефакты, не гарантия точности для любого чека.
+Команды MinerU CLI приведены в [инструкции экспериментов](ocr/README.md). JSON-результаты — исследовательские артефакты, не гарантия точности для любого чека.

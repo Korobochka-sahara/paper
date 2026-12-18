@@ -1,0 +1,38 @@
+name: pantry-load-test
+services:
+  postgres:
+    image: postgres:16
+    environment:
+      POSTGRES_PASSWORD: pantry_load_only
+      POSTGRES_DB: pantry_load_test
+    ports: ["127.0.0.1::5432"]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -h localhost -U postgres -d pantry_load_test"]
+      interval: 2s
+      retries: 45
+  mongo:
+    image: mongo:8.0
+    command: ["mongod", "--replSet", "rs0", "--bind_ip_all"]
+    ports: ["127.0.0.1::27017"]
+    healthcheck:
+      test:
+        - CMD
+        - mongosh
+        - --quiet
+        - --eval
+        - |
+          try { rs.status() } catch(e) {
+            rs.initiate({_id:"rs0", members:[{_id:0,host:"localhost:27017"}]})
+          }
+          quit(db.hello().isWritablePrimary ? 0 : 1)
+      interval: 3s
+      retries: 30
+  neo4j:
+    image: neo4j:5.26
+    environment:
+      NEO4J_AUTH: neo4j/pantry_load_only
+    ports: ["127.0.0.1::7687"]
+    healthcheck:
+      test: ["CMD-SHELL", "wget -q -O /dev/null http://127.0.0.1:7474/"]
+      interval: 3s
+      retries: 45

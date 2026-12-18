@@ -1,6 +1,6 @@
 # Paper — Smart Pantry
 
-Курсовой проект сравнивает хранение одних данных через общий FastAPI API. Реализованы PostgreSQL, SQLite и Neo4j. MongoDB предусмотрен фабрикой, его адаптер пока отсутствует. Android-клиент находится в `android/`.
+Курсовой проект сравнивает PostgreSQL, SQLite, MongoDB и Neo4j через единый HTTP API на FastAPI. Android-клиент находится в `android/`.
 
 Приложение хранит пользователей, семьи, каталог товаров, запасы и пороги пополнения. Поддерживает роли участников, JWT access/refresh-токены и обработку чеков.
 
@@ -12,22 +12,24 @@ Android / Swagger / общий HTTP-тест
              FastAPI
                  |
           контракт Storage
-          /      |       \
- PostgreSQL   SQLite    Neo4j
+       /     |      |      \
+ PostgreSQL SQLite MongoDB Neo4j
 ```
 
-Для распознавания чеков backend также обращается к MinerU-сервису и Ollama/Qwen. Обычные операции и общий тест хранилищ работают без запущенных ML и Ollama. После распознавания добавление в запасы выполняется отдельным подтверждённым запросом.
+Для распознавания чеков backend также обращается к MinerU-сервису и Ollama/Qwen. Обычные операции и общий тест хранилищ работают без запущенных ML и Ollama. После распознавания добавление в запасы выполняется отдельным подтверждённым запросом. Работает только на PostgreSQL.
 
 | Каталог или файл | Назначение |
 | --- | --- |
 | `backend/` | FastAPI, конфигурация и зависимости Python. |
-| `backend/app/storage/` | Контракт, фабрика, запуск и адаптеры трёх СУБД. |
+| `backend/app/storage/` | Контракт, фабрика, запуск и адаптеры четырёх СУБД. |
+| `experiments/study.ps1` | Последовательный запуск трёх профилей нагрузки. |
+| `experiments/results/` | Замеры, журналы и сводки по профилям. |
 | `backend/alembic/` | Миграции PostgreSQL. |
 | `experiments/run.py` | Единый HTTP-тест для всех хранилищ. |
 | `android/` | Android-клиент и его инструкции сборки. |
 | `ml/ocr_service/` | MinerU-сервис и парсер чека через Ollama. |
 | `ml/ocr/`, `ml/results/`, `ml/tests/` | Отдельные эксперименты и проверки OCR. |
-| `docker-compose.yaml` | PostgreSQL, отдельный тестовый PostgreSQL, ML и backend с PostgreSQL. |
+| `docker-compose.yaml` | Локальные PostgreSQL, ML и backend. Для замеров используется отдельный `experiments/compose.yaml`. |
 
 ## Запуск и проверка
 
@@ -40,7 +42,7 @@ cd backend
 .\run_local.ps1 -Storage sqlite
 ```
 
-Другие реализованные варианты — `-Storage postgres` и `-Storage neo4j`. Сервер соответствующей СУБД должен быть запущен заранее. SQLite использует локальный файл.
+Доступны также `-Storage postgres`, `-Storage mongo` и `-Storage neo4j`. Сервер соответствующей СУБД должен быть запущен заранее. SQLite использует локальный файл.
 
 Swagger доступен по адресу `http://127.0.0.1:8000/docs`. Параметр `-Port` меняет порт API.
 
@@ -52,6 +54,16 @@ Swagger доступен по адресу `http://127.0.0.1:8000/docs`. Пар�
 
 Сценарий создаёт пользователей и товары. Семьи, созданные успешно завершившимся прогоном, удаляются через API. Для повторных запусков используются уникальные email и штрихкоды.
 
+## Нагрузочные эксперименты
+
+Запустите Docker Desktop и установите зависимости в `backend/.venv`. Из корня проекта в PowerShell выполните
+
+```powershell
+.\experiments\study.ps1 -OutputDir experiments/repeat-01
+```
+
+Скрипт самостоятельно поднимает API и временные базы по очереди. Рабочее приложение, Android и OCR в замерах не участвуют. Не запускайте две копии стенда одновременно. См. [устройство тестов и параметры](experiments/README.md) и [сохранённые результаты](experiments/results/).
+
 ## Docker Compose
 
 Из корня проекта:
@@ -60,7 +72,7 @@ Swagger доступен по адресу `http://127.0.0.1:8000/docs`. Пар�
 docker compose up -d --wait postgres
 ```
 
-Это запускает PostgreSQL на `127.0.0.1:5533`. Полный стек запускается `docker compose up --build` и использует PostgreSQL. Neo4j в текущий Compose не включён, его запуск описан в инструкции backend. Compose не запускает Ollama.
+Это запускает PostgreSQL на `127.0.0.1:5533`. Полный стек запускается `docker compose up --build` и использует PostgreSQL. MongoDB и Neo4j запускаются отдельно. Локальная настройка описана в инструкции backend. Compose не запускает Ollama.
 
 ## Android и OCR
 

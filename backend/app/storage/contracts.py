@@ -25,8 +25,7 @@ class RefreshTokenState:
 
 
 class Storage(Protocol):
-    """Операции которые были реализованы в 1 версии приложения и теперь должны быть
-    реализованы на всех СУБД"""
+    """Операции которые должны быть реализованы на всех СУБД"""
 
     def register_user(self, user_data: RegisterRequest) -> UserResponse: ...
     def authenticate_user(self, email: str, password: str) -> UserResponse | None: ...

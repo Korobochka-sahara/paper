@@ -4,7 +4,7 @@
 
 ## EasyOCR
 
-Из корня репозитория с активным ML-окружением:
+Для EasyOCR нужен пакет `easyocr`, для PaddleOCR — `paddleocr` и совместимый `paddlepaddle`. Они не включены в списки зависимостей MinerU. Выполняйте команды из корня в окружении с соответствующими пакетами.
 
 ```powershell
 python ml/ocr/easyocr_test.py

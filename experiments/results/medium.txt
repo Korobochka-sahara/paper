@@ -1,0 +1,41 @@
+clients operation       highest RPS          lowest p95 (ms)
+      1 product         sqlite      191.05   sqlite        6.78
+      1 search          postgres     36.38   postgres     34.66
+      1 members         sqlite       96.52   sqlite       12.17
+      1 inventory       sqlite      112.14   sqlite       10.04
+      1 low_stock       sqlite      104.19   sqlite       10.99
+      1 write_separate  sqlite       47.86   sqlite       24.51
+      1 write_shared    sqlite       48.18   sqlite       24.88
+      1 mixed           sqlite       87.42   sqlite       21.13
+      2 product         sqlite      248.08   sqlite       10.40
+      2 search          postgres     46.30   postgres     50.90
+      2 members         sqlite      133.34   sqlite       18.64
+      2 inventory       sqlite      149.75   sqlite       16.24
+      2 low_stock       sqlite      141.27   sqlite       17.06
+      2 write_separate  mongo        66.91   mongo        36.31
+      2 write_shared    mongo        51.93   postgres     46.62
+      2 mixed           sqlite      110.63   mongo        34.36
+      4 product         sqlite      267.24   sqlite       20.96
+      4 search          postgres     62.30   postgres     93.70
+      4 members         mongo       137.76   mongo        34.70
+      4 inventory       sqlite      144.94   mongo        33.93
+      4 low_stock       mongo       144.52   mongo        32.30
+      4 write_separate  mongo       105.74   mongo        44.33
+      4 write_shared    postgres     63.60   postgres     77.74
+      4 mixed           mongo       138.65   mongo        44.74
+      8 product         sqlite      255.16   sqlite       37.99
+      8 search          postgres     61.39   postgres    186.02
+      8 members         mongo       158.10   mongo        59.17
+      8 inventory       mongo       164.11   mongo        59.88
+      8 low_stock       mongo       161.04   mongo        57.34
+      8 write_separate  mongo       114.62   mongo        89.08
+      8 write_shared    postgres     63.37   postgres    155.95
+      8 mixed           mongo       164.63   mongo        72.27
+     16 product         sqlite      258.38   sqlite       70.95
+     16 search          postgres     58.24   postgres    366.35
+     16 members         mongo       156.72   mongo       116.74
+     16 inventory       mongo       170.79   mongo       112.70
+     16 low_stock       mongo       161.82   mongo       116.19
+     16 write_separate  incomplete or failed
+     16 write_shared    incomplete or failed
+     16 mixed           incomplete or failed
