@@ -13,22 +13,25 @@ ROOT = HERE.parent
 PORTS = {"postgres": 5432, "mongo": 27017, "neo4j": 7687}
 
 
-def compose(*args):
+LOAD_PROJECT = "pantry-load-test"
+
+
+def compose(*args, project=LOAD_PROJECT):
     return subprocess.check_output(
-        ["docker", "compose", "-p", "pantry-load-test", "-f", str(HERE / "compose.yaml"), *args],
+        ["docker", "compose", "-p", project, "-f", str(HERE / "compose.yaml"), *args],
         text=True, cwd=HERE,
     ).strip()
 
 
-def clean():
-    compose("down", "--volumes")
+def clean(project=LOAD_PROJECT):
+    compose("down", "--volumes", project=project)
 
 
-def settings(db, folder):
+def settings(db, folder, project=LOAD_PROJECT):
     if db == "sqlite":
         return dict(SQLITE_PATH=str(folder / "load.sqlite3"))
-    compose("up", "--wait", "--wait-timeout", "160", db)
-    address = compose("port", db, str(PORTS[db]))
+    compose("up", "--wait", "--wait-timeout", "160", db, project=project)
+    address = compose("port", db, str(PORTS[db]), project=project)
     if not address.startswith("127.0.0.1:"):
         raise RuntimeError(address)
     if db == "postgres":
@@ -57,14 +60,15 @@ def temporary_folder():
 
 
 @contextmanager
-def api(db):
+def api(db, *, isolated=False):
     with temporary_folder() as folder:
-        if db != "sqlite":
+        project = "pantry-contract-" + os.urandom(8).hex() if isolated else LOAD_PROJECT
+        if db != "sqlite" and not isolated:
             clean()
         try:
             env = dict(os.environ, PANTRY_STORAGE=db, SECRET_KEY=os.urandom(32).hex(),
                        PYTHONPATH=os.pathsep.join(map(str, [ROOT, ROOT / "backend"])),
-                       **settings(db, folder))
+                       **settings(db, folder, project))
             port = folder / "port"
             proc = subprocess.Popen([sys.executable, HERE / "server.py", port],
                                     cwd=ROOT / "backend", env=env)
@@ -89,4 +93,4 @@ def api(db):
                 proc.wait()
         finally:
             if db != "sqlite":
-                clean()
+                clean(project)

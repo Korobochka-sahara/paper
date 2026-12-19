@@ -1,10 +1,15 @@
 """1 HTTP сценарий для каждого СУБД"""
 import argparse
+from subprocess import CalledProcessError
 from concurrent.futures import ThreadPoolExecutor
 from decimal import Decimal
 from uuid import uuid4
 
 import httpx
+
+from experiments.sandbox import PORTS, api
+
+DATABASES = ("sqlite", *PORTS)
 
 
 def expect(condition: bool, message: str) -> None:
@@ -201,15 +206,29 @@ def run(client: httpx.Client) -> None:
     request(client, 'POST', '/auth/refresh', 401, json={'refresh_token': renewed['access_token']})
 
 
+def detect_storage(url):
+    response = httpx.get(url.rstrip('/') + '/', timeout=10, trust_env=False)
+    response.raise_for_status()
+    db = response.headers.get('X-Pantry-Storage')
+    if db not in DATABASES:
+        raise RuntimeError('Cannot detect storage. Restart the API or specify --db instead of --base-url.')
+    return db
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description='Run the common storage HTTP contract test.')
-    parser.add_argument('--base-url', default='http://127.0.0.1:8000')
+    source = parser.add_mutually_exclusive_group()
+    source.add_argument('--base-url', help='Detect storage via GET / only. Tests run on a temporary API.')
+    source.add_argument('--db', choices=DATABASES, default='sqlite')
     args = parser.parse_args()
     try:
-        with httpx.Client(base_url=args.base_url, timeout=30, trust_env=False) as client:
+        db = detect_storage(args.base_url) if args.base_url else args.db
+        print(f'Running isolated HTTP scenario: {db}', flush=True)
+        with api(db, isolated=True) as url, httpx.Client(base_url=url, timeout=30, trust_env=False) as client:
             run(client)
-    except (httpx.HTTPError, RuntimeError) as error:
+    except (httpx.HTTPError, RuntimeError, OSError, CalledProcessError) as error:
         parser.exit(1, f'Common HTTP scenario failed: {error}\n')
+    print('Temporary database removed')
     print('Common HTTP scenario passed')
 
 

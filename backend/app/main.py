@@ -1,7 +1,7 @@
 from contextlib import asynccontextmanager
 
 from apscheduler.schedulers.background import BackgroundScheduler
-from fastapi import FastAPI
+from fastapi import FastAPI, Response
 from starlette.responses import JSONResponse
 import logging
 
@@ -14,7 +14,7 @@ from app.api.tracked_product import router as tracked_product_router
 from app.api.ocr import router as ocr_router
 
 
-from app.storage.factory import storage_runtime
+from app.storage.factory import storage_backend, storage_runtime
 
 
 scheduler = BackgroundScheduler()
@@ -72,7 +72,8 @@ app.include_router(ocr_router)
 
 
 @app.get("/")
-def root():
+def root(response: Response):
+    response.headers["X-Pantry-Storage"] = storage_backend()
     return {
         "message": "Smart Pantry API",
         "status": "OK",

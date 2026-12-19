@@ -55,7 +55,7 @@ import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.ui.text.input.KeyboardType
 
 private enum class MainTab(val title: String) {
-    HOUSEHOLDS("Домохозяйства"),
+    HOUSEHOLDS("Дома"),
     PROFILE("Профиль")
 }
 
@@ -99,9 +99,9 @@ fun HomeScreen(
                     else -> "Сервер вернул ошибку: ${e.code()}"
                 }
             } catch (e: IOException) {
-                error = "Не удалось подключиться к серверу."
+                error = "Не удалось подключиться к серверу"
             } catch (e: Exception) {
-                error = "Не удалось загрузить домохозяйства."
+                error = "Не удалось загрузить дома"
             } finally {
                 isLoading = false
             }
@@ -148,15 +148,15 @@ fun HomeScreen(
                         // Закрываем диалог, чтобы сообщение об ограничении было видно на главном экране.
                         showCreateDialog = false
                         error = when (e.code()) {
-                            409 -> "Нельзя создать домохозяйство: достигнут лимит в 5 домов, где ты владелец."
+                            409 -> "Нельзя создать дом: достигнут лимит в 5 домов, где ты владелец."
                             401 -> "Сессия истекла. Войди в приложение снова."
-                            422 -> "Сервер не принял данные: ${ApiErrorFormatter.detail(e) ?: "проверь название домохозяйства (от 1 до 100 символов)."}"
-                            else -> "Не удалось создать домохозяйство: ${ApiErrorFormatter.detail(e) ?: e.code().toString()}"
+                            422 -> "Сервер не принял данные: ${ApiErrorFormatter.detail(e) ?: "проверь название дома (от 1 до 100 символов)."}"
+                            else -> "Не удалось создать дом: ${ApiErrorFormatter.detail(e) ?: e.code().toString()}"
                         }
                     } catch (e: IOException) {
                         error = "Нет соединения с сервером."
                     } catch (e: Exception) {
-                        error = "Не удалось создать домохозяйство. ${e.message ?: "Попробуй ещё раз."}"
+                        error = "Не удалось создать дом. ${e.message ?: "Попробуй ещё раз."}"
                     }
                 }
             }
@@ -196,7 +196,7 @@ fun HomeScreen(
                     verticalArrangement = Arrangement.spacedBy(12.dp)
                 ) {
                     Text(
-                        text = "Мои домохозяйства",
+                        text = "Мои дома",
                         style = MaterialTheme.typography.headlineMedium
                     )
 
@@ -204,10 +204,10 @@ fun HomeScreen(
                         onClick = { showCreateDialog = true },
                         modifier = Modifier.fillMaxWidth()
                     ) {
-                        Text("Создать домохозяйство")
+                        Text("Создать дом")
                     }
                     Text(
-                        "Можно создать не более 5 домохозяйств.",
+                        "Можно создать не более 5 домов.",
                         style = MaterialTheme.typography.bodySmall
                     )
 
@@ -225,7 +225,7 @@ fun HomeScreen(
                         CircularProgressIndicator()
                     } else if (error == null && households.isEmpty()) {
                         Text(
-                            "Пока нет домохозяйств. Создай дом для себя " +
+                            "Пока нет домов. Создай дом для себя " +
                                     "или своей семьи."
                         )
                     } else if (error == null) {
@@ -294,7 +294,7 @@ private fun CreateHouseholdDialog(
 
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text("Новое домохозяйство") },
+        title = { Text("Новый дом") },
         text = {
             OutlinedTextField(
                 value = name,

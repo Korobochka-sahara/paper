@@ -222,14 +222,14 @@ fun HouseholdSettingsScreen(
             Text("Участники: ${members.size}/20", style = MaterialTheme.typography.bodySmall)
             if (members.size >= 18 && members.size < 20) {
                 Text(
-                    "Внимание: в домохозяйстве может быть не больше 20 участников.",
+                    "Внимание: в доме может быть не больше 20 участников.",
                     color = MaterialTheme.colorScheme.error,
                     style = MaterialTheme.typography.bodySmall
                 )
             }
             if (members.size >= 20) {
                 Text(
-                    "Достигнут лимит: в домохозяйстве уже 20 участников. Добавить новых нельзя.",
+                    "Достигнут лимит: в доме уже 20 участников. Добавить новых нельзя.",
                     color = MaterialTheme.colorScheme.error
                 )
             }
