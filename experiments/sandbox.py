@@ -46,7 +46,6 @@ def temporary_folder():
     try:
         yield Path(directory.name)
     finally:
-        # Windows may briefly keep the database locked after the child exits.
         for attempt in range(11):
             try:
                 directory.cleanup()
